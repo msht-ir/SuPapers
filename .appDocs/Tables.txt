@@ -1,0 +1,75 @@
+SuPapers
+
+
+Accounts
+ AccountId
+ AuthorId
+ Username
+ Password
+ AccountTags 
+    1:Active
+    2:Admin
+
+Papers
+ PaperId
+ PaperTypeId
+ PaperFieldId
+ PaperLang
+ YearEn
+ YearFa
+ PaperTitleEn
+ PaperTitleFa
+ JournalName
+ Detail
+ URL
+ PaperNotes
+ PaperTags
+   1: with author to create
+   2: with admin to approve
+   3: with author to complete
+   4: with author as final
+     modes:
+     needProcessing
+     needInfo
+     processed
+
+Authors
+ AuthorId
+ DepartmentId
+ AuthorNameEn
+ AuthorNameFa
+ Mobile
+ Email
+ AuthorTags 1:approved
+
+PaperAuthors
+ PaperAuthorId
+ PaperId
+ AuthorId
+ ZOrder
+
+----
+
+Departments
+ DepartmentId
+ DepartmentFa
+
+PaperTypes
+ PaperTypeId
+ PaperTypeFa
+
+PaperFields
+ PaperFieldId
+ PaperFieldEn
+ PaperFieldFa
+
+Journals
+ JournalId
+ JournalEn
+ JournalFa
+
+Countries
+ CountryId
+ CountryEn
+
+

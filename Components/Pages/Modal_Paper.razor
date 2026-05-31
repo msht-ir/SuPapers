@@ -1,0 +1,165 @@
+﻿@inject NavigationManager Navman
+@inject AppState appState
+@inject HttpClient http
+@inject IJSRuntime JSRuntine
+@inject ISnackbar Snackbar
+@inject Services be
+
+<PageTitle>Paper</PageTitle>
+<hr />
+@if(IsOpen)
+{
+<div class="modal show" style="display:block; background-color: rgba(0,0,0,0.5);">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            @* Header *@
+            <div class="modal-header" style="direction:rtl;"><h5>مقاله</h5></div>
+            @* BODY *@
+            <div class="modal-body">
+                <div style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                    <EditForm Model="lstAuthors" style="display:flex; flex-direction:column;">
+                        @* PAPER *@
+                        <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-8">
+                            <MudPaper Elevation="0" Outlined="true" Class="pa-6 mb-8" Style="border-radius: 16px; border-left: 6px solid var(--mud-palette-primary);">
+                                <MudText Typo="Typo.body1" Class="mb-1">@paper.PaperTitleEn</MudText>
+                                <MudText Typo="Typo.body1" Class="mud-text-secondary mb-4" Style="direction:rtl;font-family:tahoma">@paper.PaperTitleFa</MudText>
+                                <div class="d-flex align-center justify-space-between">
+                                    <MudChip T="string" Color="Color.Surface" Variant="Variant.Outlined">@paper.YearEn</MudChip>
+                                    <MudChip T="string" Color="Color.Surface" Variant="Variant.Outlined">@paper.YearFa</MudChip>
+                                </div>
+                                    <MudText Typo="Typo.subtitle2" Class="fw-bold" Style="direction:rtl;font-family:Tahoma;">توضيحات : <span style="color:indianred;">@paper.PaperNotes</span></MudText>
+                            </MudPaper>
+                        </MudContainer>
+                        @* PAPER SPECS *@
+                            <h5>new message</h5>
+                            <MudNumericField @ref="refYearEn" @bind-Value="paper.YearEn" Label="سال ميلادي" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="5" Style="font-family: 'Segoe UI';" />
+                            <MudNumericField @ref="refYearFa" @bind-Value="paper.YearFa" Label="سال شمسي" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="5" Style="font-family: 'Segoe UI';" />                            
+                            <MudTextField @ref="refPaperEn" @bind-Value="paper.PaperTitleEn" Label="عنوان لاتين" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="5" Style="font-family: 'Segoe UI';" />
+                            <MudTextField @ref="refPaperFa" @bind-Value="paper.PaperTitleFa" Label="عنوان فارسي" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="5" Style="font-family: 'Segoe UI';" />
+                            <MudTextField @ref="refDetail" @bind-Value="paper.Detail" Label="توضيحات" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family: 'Segoe UI';" />
+                            <MudTextField @ref="refUrl" @bind-Value="paper.URL" Label="آدرس وب" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family: 'Segoe UI';" />
+                            <div style="text-align:center">
+                                <button class="btn btn-link" Title="save paper" @onclick="() => BtnCreateNewPaper()">
+                                    <img class="pulse-animation" src="/img/icoSave1.png" width="24" />
+                                </button>
+                                @* <button class="btn btn-link" Title="cancel" @onclick="BtnCancel">
+                                    <img src="/img/icoCancel.png" width="24" />
+                                </button> *@
+                            </div>
+                    </EditForm>
+                    <br />
+                </div>
+            </div>
+            @* FOOTER *@
+            <div class="modal-footer">
+                <MudButton Variant="Variant.Text"
+                    StartIcon="@Icons.Material.Filled.ArrowBack"
+                    Color="Color.Secondary"
+                    OnClick="@BtnBackToOrders"
+                    Style="font-family:Tahoma;" >
+                    بازگشت به لیست مقالات
+                </MudButton>
+                @* <button @onclick="Close">Close</button> *@
+            </div>
+        </div>
+    </div>
+</div>
+}
+
+
+@code {
+    [Parameter] public RenderFragment ChildContent { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    private MudNumericField<int> refYearEn;
+    private MudNumericField<int> refYearFa;
+    private MudTextField<string> refPaperEn;
+    private MudTextField<string> refPaperFa;
+    private MudTextField<string> refDetail;
+    private MudTextField<string> refUrl;
+
+    private MudSelect<string> refStata;
+    private MudTextField<string> refChat;
+    private MudTextField<string> refStatus;
+    private string strStatus = "";
+    private string strChat = "";
+    private Paper paper = new Paper();
+    List<Author> lstAuthors = new ();
+    private bool _firstRender = true;
+    public bool IsOpen { get; set; } = true;
+
+    //LifeCycleEvents
+    protected override async Task OnInitializedAsync ()
+        {
+        appState.OnChange += StateHasChanged;
+        appState.OnChange += TriggerRender;
+        // @if (appState.LoginStatus != "loggedin")
+        //     {
+        //     appState.SetCmd("customercheck");
+        //     Navman.NavigateTo ("/");
+        //     }
+        // else
+        //     {
+        //     List<Paper> lstExpenses = await be.Read_ExpensesAsync("byexpenseid", Convert.ToInt32(appState.ExpenseId));
+        //     paper = lstPapers[0];
+        //     StateHasChanged();
+        //     }
+        paper = await be.Read_PaperAsync(Convert.ToInt32(appState.PaperId));
+        lstAuthors.Clear ();
+        lstAuthors = await be.Read_SimilarAuthorsAsync(paper.PaperNotes.Substring(0,3));
+        StateHasChanged();
+        }
+    protected override async Task OnAfterRenderAsync (bool firstRender)
+        {
+        if (_firstRender)
+            {
+            _firstRender = false;
+            await Task.Delay(1);
+            }
+        }
+    private void TriggerRender ()
+        {
+        InvokeAsync(StateHasChanged);
+        }
+    public void Dispose ()
+        {
+        appState.OnChange -= TriggerRender;
+        }
+    public void Open() => IsOpen = true;
+    private async Task Close()
+        {
+        if (OnClose.HasDelegate)
+            {
+            await OnClose.InvokeAsync();
+            IsOpen = false;
+            }
+        }
+
+    private async Task AddPaperAuthor (Author author)
+        {
+        PaperAuthor paperAuthor = new PaperAuthor ()
+            {
+            PaperAuthorId = 1,
+            PaperId = paper.PaperId,
+            AuthorId = author.AuthorId
+            };
+        bool result = await be.Create_PaperAuthorAsync (paperAuthor);
+        if (result)
+        {
+        Snackbar.Add($"\n\nنويسنده اضافه شد", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+        Navman.NavigateTo("/PgPapers");
+        }
+    }
+    private void BtnCreateNewPaper ()
+        {
+        appState.SetCmd("");
+        }
+    private void BtnCancel ()
+        {
+        appState.SetCmd("");
+        }
+    private void BtnBackToOrders ()
+        {
+        appState.SetCmd("");
+        Navman.NavigateTo ("/pgAdminPapers");
+        }
+    }

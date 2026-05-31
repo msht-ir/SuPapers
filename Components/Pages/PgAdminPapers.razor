@@ -1,0 +1,117 @@
+﻿@page "/PgAdminPapers"
+@inject NavigationManager Navman
+@inject AppState appState
+@inject HttpClient http
+@inject IJSRuntime JSRuntine
+@inject ISnackbar Snackbar
+@inject Services be
+<PageTitle>Papers</PageTitle>
+@if (appState.Cmd == "EditPaperInDialog")
+    {
+    <Modal_Paper OnClose="HandleModalClose" />
+    }
+else
+    {
+    <MudContainer MaxWidth="MaxWidth.Medium" Class="mt-8">
+        <MudText Typo="Typo.h5" Class="mb-4" Style="text-align:center;font-family:tahoma;">لیست مقالات</MudText>
+        <div class="d-flex justify-center mt-8">
+            <MudButton Variant="Variant.Text"
+                Color="Color.Error"
+                StartIcon="@Icons.Material.Filled.Logout"
+                OnClick="()=>BtnExit()"
+                Style="font-family:tahoma">
+                خروج از سامانه
+            </MudButton>
+        </div>
+        <hr />
+        <MudTable Items="@lstPapers" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="1" Class="pa-2" Style="border-radius: 12px;">
+            <HeaderContent>
+                <MudTh>نویسنده</MudTh>
+                <MudTh>سال میلادی</MudTh>
+                <MudTh>عنوان مقاله</MudTh>
+                <MudTh>عملیات</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="Author">@context.PaperNotes</MudTd>
+                <MudTd DataLabel="Year">@context.YearEn</MudTd>
+                <MudTd DataLabel="Paper">
+                    @(string.IsNullOrWhiteSpace(context.PaperTitleEn) ? context.PaperTitleFa : context.PaperTitleEn)
+                </MudTd>
+                <MudTd DataLabel="Action">
+                    <MudButton Variant="Variant.Outlined"
+                        Color="Color.Primary"
+                        Size="Size.Small"
+                        StartIcon="@Icons.Material.Filled.Edit"
+                        OnClick="@(() => BtnEditPaper(context))"
+                        Style="font-family:tahoma">
+                        ویرایش
+                    </MudButton>
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+        @* Exit *@
+        <div class="d-flex justify-center mt-8">
+            <MudButton Variant="Variant.Text"
+                Color="Color.Error"
+                StartIcon="@Icons.Material.Filled.Logout"
+                OnClick="()=>BtnExit()"
+                Style="font-family:tahoma">
+                خروج از سامانه
+            </MudButton>
+        </div>
+    </MudContainer>
+    }
+@code {
+    private Paper paper = new Paper ();
+    private List<Paper> lstPapers = new List<Paper> ();
+    private bool _firstRender = true;
+
+    //LifeCycleEvents
+    protected override async Task OnInitializedAsync()
+    {
+        appState.OnChange += StateHasChanged;
+        appState.OnChange += TriggerRender;
+        // @if (appState.LoginStatus != "loggedin")
+        //     {
+        //     Navman.NavigateTo("/");
+        //     }
+    } 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_firstRender)
+        {
+            _firstRender = false;
+            await ReadPapers ();
+            await Task.Delay (1);
+        }
+    }
+    private void TriggerRender()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+    public void Dispose()
+    {
+        appState.OnChange -= TriggerRender;
+    }
+    private async Task ReadPapers ()
+    {
+        lstPapers = await be.Read_PapersAsync("admin", 1);
+        StateHasChanged();
+    }
+    public void BtnEditPaper (Paper paper)
+    {
+        appState.SetPaperId (paper.PaperId);
+        appState.SetCmd("EditPaperInDialog");
+        StateHasChanged ();
+    }
+    private void BtnExit ()
+    {
+        Snackbar.Add($"\n\nExiting Admin", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+        appState.SetCmd("");
+        Navman.NavigateTo ("/");
+    }
+    private void HandleModalClose ()
+    {
+        
+    }
+}
