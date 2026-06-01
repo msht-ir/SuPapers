@@ -35,6 +35,7 @@ namespace SuPapers.Models
         public string AuthorNameFa { get; set; } = "";
         public string Mobile { get; set; } = "";
         public string Email { get; set; } = "";
+        public int AuthorTags { get; set; } = 0;
         public List<Paper> Papers { get; set; } = new List<Paper> ();
         }
     public class PaperAuthor

@@ -109,6 +109,7 @@
         account = await be.LoginAsync(account) ?? new Account ();
         if (account.AuthorId != 0)
             {
+            appState.SetLoginStatus ("loggedin");
             appState.SetUsername (account.Username);
             appState.SetPassword (account.Password);
             appState.SetAuthorId (author.AuthorId);
@@ -118,17 +119,18 @@
                 {
                 appState.SetUserRole("Admin");
                 Snackbar.Add($"\n\nWelcome Admin", Severity.Success);
-                Navman.NavigateTo("/PgAdminPapers");
+                Navman.NavigateTo("/PgPapers");
                 }
             else
                 {
                 appState.SetUserRole("Author");
                 Snackbar.Add($"\n\nWelcome Author!", Severity.Success);
-                Navman.NavigateTo("/PgAuthorPapers");
+                Navman.NavigateTo("/PgPapers");
                 }
             }
         else
             {
+            appState.SetLoginStatus("");
             Snackbar.Add($"\n\nLogin Failed", Severity.Warning);
             }
         }

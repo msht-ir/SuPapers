@@ -17,7 +17,7 @@ namespace SuPapers.Models.Services
             _httpClient = httpClient;
             _config = config;
             }
-        
+
         #region LOGIN
         public async Task<Account> LoginAsync (Account account)
             {
@@ -66,11 +66,11 @@ namespace SuPapers.Models.Services
             await cnn.CloseAsync ();
             return true;
             }
-        public async Task<List<Author>> Read_AuthorsAsync (int paperId)
+        public async Task<List<Author>> Read_AllAuthorsAsync ()
             {
             List<Author> lstAuthors = new List<Author> ();
             string? connString = _config.GetConnectionString ("cnni");
-            string sql = @"SELECT AuthorId, DepartmentId, AuthorNameEn,AuthorNameFa,Mobile, Email FROM Authors";
+            string sql = @"SELECT AuthorId, DepartmentId, AuthorNameEn,AuthorNameFa, Mobile, Email FROM Authors ORDER BY AuthorNameFa";
             using SqlConnection cnn = new (connString);
             await cnn.OpenAsync ();
             SqlCommand cmd = new (sql, cnn);
@@ -81,10 +81,10 @@ namespace SuPapers.Models.Services
                     {
                     AuthorId = reader.GetInt32 (0),
                     DepartmentId = reader.GetInt32 (1),
-                    AuthorNameEn = reader.GetString (4),
-                    AuthorNameFa = reader.GetString (6),
-                    Mobile = reader.GetString (8),
-                    Email = reader.GetString (9),
+                    AuthorNameEn = reader.GetString (2),
+                    AuthorNameFa = reader.GetString (3),
+                    Mobile = reader.GetString (4),
+                    Email = reader.GetString (5),
                     Papers = new List<Paper> ()
                     });
                 }
@@ -172,25 +172,59 @@ namespace SuPapers.Models.Services
             }
         public async Task<List<Paper>> Read_PapersAsync (string mode, int authorid)
             {
-            List<Paper> lstPapers = new List<Paper> ();
+            List<Paper> _lstPapers = new List<Paper> ();
             string? connString = _config.GetConnectionString ("cnni");
             string sql = @"SELECT PaperId, PaperTypeId, PaperFieldId, PaperLang, YearEn, YearFa, PaperTitleEn, PaperTitleFa, JournalName, Detail, URL, PaperNotes, PaperTags 
-                            FROM Papers
-                            WHERE 1=1";
-            switch (mode.ToLower())
+                            FROM Papers ";
+            switch (mode)
                 {
-                case "admin":
+                case "withAuthor":
                         {
-                        sql += " AND PaperTags = 2";
+                        sql += " WHERE PaperId IN (SELECT PaperId From PaperAuthors WHERE AuthorId = @authorid) AND PaperTags=2"; //b--10
                         break;
                         }
-                case "author":
+                case "withAdmin":
                         {
-                        sql += " AND PaperId IN (SELECT PaperId From PaperAuthors WHERE AuthorId = @authorid) AND PaperTags IN (1, 3, 4)";
+                        sql += " WHERE PaperTags=0"; //b--00
                         break;
+                        }
+                case "withAdminByAuthorId":
+                        {
+                        sql += " WHERE PaperId IN (SELECT PaperId From PaperAuthors WHERE AuthorId = @authorid) AND PaperTags=0"; //b--00
+                        break;
+                        }
+                case "withAdminByPaperType":
+                        {
+                        sql += " WHERE PaperTags=3 AND PaperTypeId=@id "; //b--00
+                        break;
+                        }
+                case "withAdminByPaperField":
+                        {
+                        sql += " WHERE PaperTags=3 AND PaperFieldId=@id "; //b--00
+                        break;
+                        }
+                case "approvedPapersByAuthorId":
+                        {
+                        sql += " WHERE PaperId IN (SELECT PaperId From PaperAuthors WHERE AuthorId = @authorid) AND PaperTags=3"; //b--11
+                        break;
+                        }
+                case "approvedPapersByPaperType":
+                        {
+                        sql += " WHERE PaperTypeId=@id AND PaperTags=3"; //b--11
+                        break;
+                        }
+                case "approvedPapersByPaperField":
+                        {
+                        sql += " WHERE PaperFieldId=@id AND PaperTags=3"; //b--11
+                        break;
+                        }
+                default:
+                        {
+                        sql = ""; //b--11
+                        return new List<Paper>();
                         }
                 }
-            sql += " ORDER BY PaperTags, YearEn";
+            sql += " ORDER BY YearEn DESC";
 
             using SqlConnection cnn = new (connString);
             await cnn.OpenAsync ();
@@ -199,15 +233,15 @@ namespace SuPapers.Models.Services
             SqlDataReader reader = cmd.ExecuteReader ();
             while (await reader.ReadAsync ())
                 {
-                lstPapers.Add (new Paper
+                _lstPapers.Add (new Paper
                     {
                     PaperId = reader.GetInt32 (0),
-                    PaperTypeId = reader.IsDBNull (1) ? 0: reader.GetInt32 (1),
+                    PaperTypeId = reader.IsDBNull (1) ? 0 : reader.GetInt32 (1),
                     PaperFieldId = reader.IsDBNull (2) ? 0 : reader.GetInt32 (2),
                     PaperLang = reader.IsDBNull (3) ? "" : reader.GetString (3),
-                    YearEn = reader.IsDBNull (4) ? 0: reader.GetInt32 (4),
+                    YearEn = reader.IsDBNull (4) ? 0 : reader.GetInt32 (4),
                     YearFa = reader.IsDBNull (5) ? 0 : reader.GetInt32 (5),
-                    PaperTitleEn = reader.IsDBNull (6) ? "": reader.GetString (6),
+                    PaperTitleEn = reader.IsDBNull (6) ? "" : reader.GetString (6),
                     PaperTitleFa = reader.IsDBNull (7) ? "" : reader.GetString (7),
                     JournalName = reader.IsDBNull (8) ? "" : reader.GetString (8),
                     Detail = reader.IsDBNull (9) ? "" : reader.GetString (9),
@@ -217,7 +251,7 @@ namespace SuPapers.Models.Services
                     });
                 }
             await cnn.CloseAsync ();
-            return lstPapers;
+            return _lstPapers;
             }
         public async Task<Paper> Read_PaperAsync (int paperId)
             {
@@ -307,6 +341,36 @@ namespace SuPapers.Models.Services
             await cnn.CloseAsync ();
             return true;
             }
+        public async Task<List<Author>> Read_PaperAuthorsAsync (int paperId)
+            {
+            List<Author> lstAuthors = new List<Author> ();
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"SELECT AuthorId, DepartmentId, AuthorNameEn, AuthorNameFa, Mobile, Email, AuthorTags
+                            FROM Authors
+                            WHERE AuthorId IN (SELECT AuthorId FROM PaperAuthors WHERE PaperId=@paperid)";
+
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.Parameters.AddWithValue ("@paperid", paperId);
+            SqlDataReader reader = cmd.ExecuteReader ();
+            while (await reader.ReadAsync ())
+                {
+                lstAuthors.Add (new Author
+                    {
+                    AuthorId = reader.GetInt32 (0),
+                    DepartmentId = reader.GetInt32 (1),
+                    AuthorNameEn = reader.GetString (2),
+                    AuthorNameFa = reader.GetString (3),
+                    Mobile = reader.GetString (4),
+                    Email = reader.GetString (5),
+                    Papers = new List<Paper> ()
+                    });
+                }
+            await cnn.CloseAsync ();
+            return lstAuthors;
+
+            }
         public async Task<bool> Delete_PaperAuthorAsync (int paperAuthorId)
             {
             string? connString = _config.GetConnectionString ("cnni");
@@ -321,8 +385,72 @@ namespace SuPapers.Models.Services
             return true;
             }
         #endregion
+
+        #region Departments
+        public async Task<List<Department>> Read_DepartmentsAsync ()
+            {
+            List<Department> lstDepartments = new List<Department> ();
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"SELECT DepartmentId, DepartmentFa FROM Departments ORDER BY DepartmentFa";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            SqlDataReader reader = cmd.ExecuteReader ();
+            while (await reader.ReadAsync ())
+                {
+                lstDepartments.Add (new Department
+                    {
+                    DepartmentId = reader.GetInt32 (0),
+                    DepartmentFa = reader.GetString (1)
+                    });
+                }
+            await cnn.CloseAsync ();
+            return lstDepartments;
+            }
+        #endregion
+        #region Paper Types and Fields
+        public async Task<List<PaperType>> Read_PaperTypesAsync ()
+            {
+            List<PaperType> lstPaperTypes = new List<PaperType> ();
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"SELECT PaperTypeId, PaperTypeFa FROM PaperTypes ORDER BY PaperTypeFa";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            SqlDataReader reader = cmd.ExecuteReader ();
+            while (await reader.ReadAsync ())
+                {
+                lstPaperTypes.Add (new PaperType
+                    {
+                    PaperTypeId = reader.GetInt32 (0),
+                    PaperTypeFa = reader.GetString (1)
+                    });
+                }
+            await cnn.CloseAsync ();
+            return lstPaperTypes;
+            }
+        public async Task<List<PaperField>> Read_PaperFieldsAsync ()
+            {
+            List<PaperField> lstPaperFields = new List<PaperField> ();
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"SELECT PaperFieldId, PaperFieldEn, PaperFieldFa FROM PaperFields ORDER BY PaperFieldFa";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            SqlDataReader reader = cmd.ExecuteReader ();
+            while (await reader.ReadAsync ())
+                {
+                lstPaperFields.Add (new PaperField
+                    {
+                    PaperFieldId = reader.GetInt32 (0),
+                    PaperFieldEn = reader.GetString (1),
+                    PaperFieldFa = reader.GetString (2)
+                    });
+                }
+            await cnn.CloseAsync ();
+            return lstPaperFields;
+            }
+        #endregion
+
         }
-
-
-
     }

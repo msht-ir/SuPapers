@@ -1,4 +1,6 @@
 SuPapers
+  usr msht_SupapersDefaultUser
+  pwd SupapersPwd_siliconpower#2733@1975
 
 
 Accounts
@@ -24,14 +26,8 @@ Papers
  URL
  PaperNotes
  PaperTags
-   1: with author to create
-   2: with admin to approve
-   3: with author to complete
-   4: with author as final
-     modes:
-     needProcessing
-     needInfo
-     processed
+    bit 0: approved?   
+    bit 1: with Author?   
 
 Authors
  AuthorId
@@ -48,7 +44,6 @@ PaperAuthors
  AuthorId
  ZOrder
 
-----
 
 Departments
  DepartmentId
@@ -71,5 +66,18 @@ Journals
 Countries
  CountryId
  CountryEn
+
+---------------------
+
+Read_Papers()
+  modes:
+  withAuthor
+  withAdmin
+  withAdminByAuthorId
+  withAdminByPaperType
+  withAdminByPaperField
+  approvedPapers
+  approvedPapersByPaperType
+  approvedPapersByPaperField
 
 
