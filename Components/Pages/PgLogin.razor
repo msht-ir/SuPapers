@@ -118,20 +118,20 @@
             if((account.AccountTags & 2) == 2)
                 {
                 appState.SetUserRole("Admin");
-                Snackbar.Add($"\n\nWelcome Admin", Severity.Success);
+                Snackbar.Add($"\n\nWelcome Admin", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
                 Navman.NavigateTo("/PgPapers");
                 }
             else
                 {
                 appState.SetUserRole("Author");
-                Snackbar.Add($"\n\nWelcome Author!", Severity.Success);
+                Snackbar.Add($"\n\nWelcome Author!", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
                 Navman.NavigateTo("/PgPapers");
                 }
             }
         else
             {
             appState.SetLoginStatus("");
-            Snackbar.Add($"\n\nLogin Failed", Severity.Warning);
+            Snackbar.Add($"\n\nLogin Failed", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             }
         }
     void TogglePasswordVisibility ()

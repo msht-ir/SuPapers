@@ -18,7 +18,7 @@ namespace SuPapers.Models.Services
             _config = config;
             }
 
-        #region LOGIN
+        #region ACCOUNT
         public async Task<Account> LoginAsync (Account account)
             {
             Account _account = new Account ();
@@ -46,6 +46,63 @@ namespace SuPapers.Models.Services
                 }
             await cnn.CloseAsync ();
             return _account;
+            }
+        public async Task<bool> Create_AccountAsync (Account account)
+            {
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"INSERT INTO Accounts (AuthorId, Username, Password, AccountTags)
+                            VALUES (@authorid, @username, @password, 1)";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.Parameters.AddWithValue ("@authorid", account.AuthorId);
+            cmd.Parameters.AddWithValue ("@username", account.Username);
+            cmd.Parameters.AddWithValue ("@password", account.Password);
+            int i= await cmd.ExecuteNonQueryAsync ();
+            await cnn.CloseAsync ();
+            return true;
+            }
+        public async Task<Account> Read_AccountAsync (int authorId)
+            {
+            Account _account = new Account ();
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"SELECT AccountId, AuthorId, Username, Password, AccountTags
+                            FROM Accounts 
+                            WHERE AuthorId = @authorid";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.Parameters.AddWithValue ("@authorid", authorId);
+            SqlDataReader reader = cmd.ExecuteReader ();
+            while (await reader.ReadAsync ())
+                {
+                _account.AccountId = reader.GetInt32 (0);
+                _account.AuthorId = reader.GetInt32 (1);
+                _account.Username = reader.GetString (2);
+                _account.Password = reader.GetString (3);
+                _account.AccountTags = reader.GetInt32 (4);
+                }
+            await cnn.CloseAsync ();
+            return _account;
+            }
+        public async Task<bool> Update_AccountAsync (Account account)
+            {
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"UPDATE Accounts 
+                            SET 
+                                Username=@username,
+                                Password=@password,
+                                AccountTags=1
+                            WHERE AuthorId=@authorid";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.Parameters.AddWithValue ("@username", account.Username);
+            cmd.Parameters.AddWithValue ("@password", account.Password);
+            cmd.Parameters.AddWithValue ("@authorid", account.AuthorId);
+            int i= await cmd.ExecuteNonQueryAsync ();
+            await cnn.CloseAsync ();
+            return true;
             }
         #endregion
         #region AUTHOR
@@ -181,6 +238,11 @@ namespace SuPapers.Models.Services
                 case "withAuthor":
                         {
                         sql += " WHERE PaperId IN (SELECT PaperId From PaperAuthors WHERE AuthorId = @authorid) AND PaperTags=2"; //b--10
+                        break;
+                        }
+                case "withAuthorByAuthorId":
+                        {
+                        sql += " WHERE PaperId IN (SELECT PaperId From PaperAuthors WHERE AuthorId = @authorid)"; //b--20
                         break;
                         }
                 case "withAdmin":
@@ -384,12 +446,24 @@ namespace SuPapers.Models.Services
         public async Task<bool> Delete_PaperAuthorAsync (int paperAuthorId)
             {
             string? connString = _config.GetConnectionString ("cnni");
-            string sql = @"DELETE FROM PaperAuthors
-                            WHERE PaperAuthorId=@paperauthorid";
+            string sql = @"DELETE FROM PaperAuthors WHERE PaperAuthorId=@paperauthorid";
             using SqlConnection cnn = new (connString);
             await cnn.OpenAsync ();
             SqlCommand cmd = new (sql, cnn);
             cmd.Parameters.AddWithValue ("@paperauthorid", paperAuthorId);
+            int i = await cmd.ExecuteNonQueryAsync ();
+            await cnn.CloseAsync ();
+            return true;
+            }
+        public async Task<bool> Delete_PaperAuthorByIdsAsync (PaperAuthor paperAuthor)
+            {
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"DELETE FROM PaperAuthors WHERE PaperId=@paperid AND AuthorId=@authorid";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.Parameters.AddWithValue ("@paperid", paperAuthor.PaperId);
+            cmd.Parameters.AddWithValue ("@authorid", paperAuthor.AuthorId);
             int i = await cmd.ExecuteNonQueryAsync ();
             await cnn.CloseAsync ();
             return true;

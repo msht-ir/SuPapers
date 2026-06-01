@@ -18,6 +18,7 @@
             بازگشت به لیست مقالات
             </MudButton>
         </div>
+    <MudText Typo="Typo.h6" Class="mb-4" Style="text-align:center;font-family:tahoma;"> @appState.UserRole : @appState.Username</MudText>
     <hr />
     <div style="text-align:center;direction:rtl;"><h5>ويرايش مقاله</h5></div>
         <div style="max-width:800px; margin:0 auto;">
@@ -96,7 +97,7 @@
                         <h6 style="direction:rtl;text-align:right;">يادداشت</h6>
                         <MudTextField @ref="refDetail" @bind-Value="paper.PaperNotes" Label="" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="3" Style="font-family: 'Segoe UI';direction:rtl;font-size:small;" />
                         </MudCardContent>
-                        <div class ="d-flex gap-3 justify-center" style="text-align:center;margin:20px;">
+                        <div class="d-flex gap-3 justify-center" style="text-align:center;margin:20px;">
                         @if (appState.UserRole == "Admin")
                             {
                                 <MudButton Variant="Variant.Outlined"
@@ -273,27 +274,65 @@
                           Hover="true"
                           Breakpoint="Breakpoint.Sm"
                           Elevation="3" Class="pa-2"
-                          Style="margin:0 auto;border-radius: 6px;max-width:600px;direction:rtl">
+                          Style="margin:0 auto;border-radius: 6px;max-width:700px;direction:rtl">
                         <HeaderContent>
-                        @* <MudTh>نویسنده</MudTh>
-                        <MudTh>Author</MudTh>
-                        <MudTh>عمليات</MudTh> *@
+                        <MudTh>نام نویسنده (فا)</MudTh>
+                        <MudTh>Author Name (En)</MudTh>
+                        <MudTh>عملیات</MudTh>
                         </HeaderContent>
-                        <RowTemplate Context="lstAuthorsOfThisPaper">
-                        <MudTd DataLabel="نويسنده">@lstAuthorsOfThisPaper.AuthorNameFa</MudTd>
-                        <MudTd DataLabel="Author">@lstAuthorsOfThisPaper.AuthorNameEn</MudTd>
-                            <MudTd DataLabel="">
-                                <MudButton Variant="Variant.Outlined"
-                                       Color="Color.Secondary"
-                                       Size="Size.Small"
-                                       StartIcon="@Icons.Material.Filled.Edit"
-                                       OnClick="@(() => BtnDeleteAuthor(lstAuthorsOfThisPaper))"
-                                       Style="font-family:tahoma">
-                                حذف شود
-                                </MudButton>
+                        <RowTemplate Context="author">
+                        <MudTd DataLabel="نویسنده">@author.AuthorNameFa</MudTd>
+                        <MudTd DataLabel="Author">@author.AuthorNameEn</MudTd>
+
+                        <!-- Keep this cell ALWAYS, but change content based on state -->
+                            <MudTd DataLabel="عملیات">
+                            @if (_cmd == "authoraccount" && author.AuthorId == appState.AuthorId)
+                                {
+                                <!-- EDIT MODE: Render the inputs here -->
+                                    <div class="d-flex flex-column gap-2">
+                                    <MudTextField @ref="refUsername" @bind-Value="account.Username" Label="Username" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family: 'Segoe UI';direction:ltr;font-size:small;" />
+                                    <MudTextField @ref="refPassword" @bind-Value="account.Password" Label="Password" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family: 'Segoe UI';direction:ltr;font-size:small;" />
+                                        <div class="d-flex">
+                                            <MudButton Color="Color.Primary"
+                                                   OnClick="@(() => BtSaveAuthorAccount(author))">
+                                                <span style="font-family:Tahoma;">
+                                                ذخیره
+                                                </span>
+                                            </MudButton>
+                                            <MudButton Color="Color.Secondary"
+                                                   OnClick="@(() => BtnCancel())">
+                                                <span style="font-family:Tahoma;">
+                                                انصراف
+                                                </span>
+                                            </MudButton>
+                                        </div>
+                                    </div>
+                                }
+                            else
+                                {
+                                <!-- VIEW MODE: Render the buttons here -->
+                                @if (appState.UserRole == "Admin")
+                                    {
+                                        <MudButton Variant="Variant.Outlined"
+                                               Color="Color.Primary"
+                                               Size="Size.Small"
+                                               Style="font-family:Tahoma;margin-left:20px;"
+                                               OnClick="@(() => BtnAuthorAccount(author))">
+                                        اکانت
+                                        </MudButton>
+                                    }
+                                    <MudButton Variant="Variant.Outlined"
+                                           Color="Color.Secondary"
+                                           Size="Size.Small"
+                                           Style="font-family:Tahoma;margin-left:20px;"
+                                           OnClick="@(() => BtnDeletePaperAuthor(author))">
+                                    حذف
+                                    </MudButton>
+                                }
                             </MudTd>
                         </RowTemplate>
                     </MudTable>
+
                 </div>
             </EditForm>
         <br />
@@ -327,6 +366,9 @@
     private MudTextField<string> refAuthorEn;
     private MudTextField<string> refAuthorMobile;
     private MudTextField<string> refAuthorEmail;
+    private MudTextField<string> refUsername;
+    private MudTextField<string> refPassword;
+    private Account account = new Account();
     private Author author = new Author();
     private Paper paper = new Paper();
     List<Author> lstAuthors = new();
@@ -419,7 +461,7 @@
                 };
         if (paper.PaperLang == "--")
             {
-            Snackbar.Add($"\n\nLanguage ?", Severity.Warning);
+            Snackbar.Add($"\n\nLanguage ?", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             return;
             }
         paper.PaperTypeId = _papertypeid;
@@ -428,11 +470,11 @@
         bool result = await be.Update_PaperAsync(paper);
         if (result)
             {
-            Snackbar.Add($"\n\nSaved", Severity.Success);
+            Snackbar.Add($"\n\nSaved", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             }
         else
             {
-            Snackbar.Add($"\n\nFailed", Severity.Warning);
+            Snackbar.Add($"\n\nFailed", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             }
         appState.SetCmd("");
         }
@@ -454,13 +496,66 @@
         if (result)
             {
             Snackbar.Add($"\n\nنويسنده اضافه شد", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
-            Navman.NavigateTo("/PgPapers");
+            lstAuthorsOfThisPaper.Clear();
+            lstAuthorsOfThisPaper = await be.Read_PaperAuthorsAsync(paper.PaperId);
+            _cmd = "";
+            StateHasChanged();
             }
         }
-    public void BtnDeleteAuthor (Author author)
+    public async Task BtnDeletePaperAuthor (Author author)
         {
+        if (lstAuthorsOfThisPaper.Count == 1)
+            {
+            Snackbar.Add($"\n\nتنها آتور را حذف نکنيد", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            return;
+            }
         appState.SetPaperId(paper.PaperId);
-        //dletele PaperAuthor
+        PaperAuthor paperAuthor = new PaperAuthor()
+            {
+            PaperAuthorId = 1, //I will delete this PaperAuthor by other ids, here just to prevent error
+            PaperId = paper.PaperId,
+            AuthorId = author.AuthorId,
+            ZOrder = 1 //here just to prevent error
+            };
+        bool result = await be.Delete_PaperAuthorByIdsAsync(paperAuthor);
+        lstAuthorsOfThisPaper.Clear();
+        lstAuthorsOfThisPaper = await be.Read_PaperAuthorsAsync(paper.PaperId);
+        StateHasChanged();
+        }
+    private async Task BtnAuthorAccount (Author author)
+        {
+        appState.SetAuthorId(author.AuthorId);
+        account = new();
+        account = await be.Read_AccountAsync(author.AuthorId);
+        _cmd = "authoraccount";
+        }
+    private async Task BtSaveAuthorAccount (Author author)
+        {
+        account.AuthorId = author.AuthorId;
+        account.AccountTags = 1;
+        //save-create
+        if (account.AccountId == 0)
+            {
+            bool result = await be.Create_AccountAsync(account);
+            if (result)
+                {
+                Snackbar.Add($"\n\nايجاد شد", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+                _cmd = "";
+                }
+            }
+        else
+            {
+            account.AccountId = 1;
+            account.AccountTags = 1;
+            bool result = await be.Update_AccountAsync(account);
+            if (result)
+                {
+                Snackbar.Add($"\n\nذخيره شد", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+
+                _cmd = "";
+                }
+            }
+        StateHasChanged();
         }
     //Author
     private void BtnAddNewAuthor ()
@@ -470,23 +565,26 @@
         }
     private async Task BtnCreateNewAuthor ()
         {
-        Author author = new Author()
+        if ((author.AuthorNameFa.Length == 0) || (author.AuthorNameEn.Length == 0))
             {
-            AuthorNameFa = "آتور جديد",
-            AuthorNameEn = "new Author",
-            Email = "author@SU.ir",
-            DepartmentId = 1,
-            AuthorTags = 1,
-            Mobile = "09133332211",
-            Papers = new List<Paper>()
-            };
+            Snackbar.Add($"\n\nنام نويسنده جديد را وارد کنيد", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+            return;
+            }
+        if (_departmentid == 0)
+            {
+            Snackbar.Add($"\n\nگروه آموزشي را انتخاب کنيد", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+            return;
+            }
+        author.DepartmentId = _departmentid;
         bool result = await be.Create_AuthorAsync(author);
         if (result)
             {
             Snackbar.Add($"\n\nنويسنده جديد ايجاد شد", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
             _cmd = "addnewpaperauthor";
-            StateHasChanged();
             }
+        lstAuthors.Clear();
+        lstAuthors = await be.Read_AllAuthorsAsync();
+        StateHasChanged();
         }
     public async Task BtnSubmitPaper ()
         {
@@ -495,8 +593,8 @@
         bool result = await be.Update_PaperAsync(paper);
         if (result)
             {
-            Snackbar.Add($"\n\nارسال شد", Severity.Success);
-            BtnBackToPapers ();
+            Snackbar.Add($"\n\nارسال شد", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            BtnBackToPapers();
             }
         }
     //ON CHANGED
