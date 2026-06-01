@@ -221,7 +221,7 @@ namespace SuPapers.Models.Services
                 default:
                         {
                         sql = ""; //b--11
-                        return new List<Paper>();
+                        return new List<Paper> ();
                         }
                 }
             sql += " ORDER BY YearEn DESC";
@@ -289,19 +289,18 @@ namespace SuPapers.Models.Services
             string? connString = _config.GetConnectionString ("cnni");
             string sql = @"UPDATE Papers
                             SET
-                            PaperId = @paperId,
-                            PaperTypeId = @papertypeid
-                            PaperFieldId = @paperfieldid,
-                            PaperLang = @paperlang,
-                            YearEn = @yearen,
-                            YearFa = @yearfa,
-                            PaperTitleEn = @papertitleen,
-                            PaperTitleFa = @papertitlefa,
-                            JournalName = @journalname,
-                            Detail = @detail,
-                            URL = @url,
-                            PaperNotes = @papernotes,
-                            PaperTags = @papertags,
+                                PaperTypeId = @papertypeid,
+                                PaperFieldId = @paperfieldid,
+                                PaperLang = @paperlang,
+                                YearEn = @yearen,
+                                YearFa = @yearfa,
+                                PaperTitleEn = @papertitleen,
+                                PaperTitleFa = @papertitlefa,
+                                JournalName = @journalname,
+                                Detail = @detail,
+                                URL = @url,
+                                PaperNotes = @papernotes,
+                                PaperTags = @papertags
                             WHERE PaperId=@paperid";
             using SqlConnection cnn = new (connString);
             await cnn.OpenAsync ();
@@ -323,8 +322,19 @@ namespace SuPapers.Models.Services
             await cnn.CloseAsync ();
             return true;
             }
+        public async Task<bool> Delete_PaperAsync (int paperId)
+            {
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"Delete FROM Papers WHERE paperId=@paperid";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.Parameters.AddWithValue ("@paperid", paperId);
+            int i = await cmd.ExecuteNonQueryAsync ();
+            await cnn.CloseAsync ();
+            return true;
+            }
         #endregion
-
         #region PAPER-AUTHOR
         public async Task<bool> Create_PaperAuthorAsync (PaperAuthor paperAuthor)
             {

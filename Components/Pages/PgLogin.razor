@@ -112,7 +112,7 @@
             appState.SetLoginStatus ("loggedin");
             appState.SetUsername (account.Username);
             appState.SetPassword (account.Password);
-            appState.SetAuthorId (author.AuthorId);
+            appState.SetAuthorId (account.AuthorId);
             //navigate
             await Task.Delay(1);
             if((account.AccountTags & 2) == 2)

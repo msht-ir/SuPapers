@@ -19,7 +19,7 @@
             </MudButton>
         </div>
     <hr />
-        <div style="text-align:center;direction:rtl;"><h5>ويرايش مقاله</h5></div>
+    <div style="text-align:center;direction:rtl;"><h5>ويرايش مقاله</h5></div>
         <div style="max-width:800px; margin:0 auto;">
             <EditForm Model="lstAuthors" style="display:flex; flex-direction:column; text-align:center;">
                 <MudContainer Class="mt-2 px-0">
@@ -31,6 +31,14 @@
                             <div class="d-flex gap-5">
                             <MudNumericField @ref="refYearEn" @bind-Value="paper.YearEn" Label="سال ميلادي" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family: 'Segoe UI';font-size:small;" />
                             <MudNumericField @ref="refYearFa" @bind-Value="paper.YearFa" Label="سال شمسي" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family: 'Segoe UI';font-size:small;" />
+                                <MudSelect T="int" @ref="refPaperLang" Label="" Value="_paperlang" ValueChanged="OnPaperLangChanged" Class="w-auto my-select" Variant="Variant.Outlined" Margin="Margin.Dense" Style="text-align:right;color:royalblue;width:90px;font-size:small;min-width:90px;">
+                                <MudSelectItem Value="0"><span style="text-align:right;">Select</span></MudSelectItem>
+                                <MudSelectItem Value="1"><span style="text-align:right;">Fa</span></MudSelectItem>
+                                <MudSelectItem Value="2"><span style="text-align:right;">En</span></MudSelectItem>
+                                <MudSelectItem Value="3"><span style="text-align:right;">Fr</span></MudSelectItem>
+                                <MudSelectItem Value="4"><span style="text-align:right;">Gr</span></MudSelectItem>
+                                <MudSelectItem Value="5"><span style="text-align:right;">Ar</span></MudSelectItem>
+                                </MudSelect>
                             </div>
                             <table style="direction:rtl;">
                                 <tr>
@@ -88,10 +96,26 @@
                         <h6 style="direction:rtl;text-align:right;">يادداشت</h6>
                         <MudTextField @ref="refDetail" @bind-Value="paper.PaperNotes" Label="" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="3" Style="font-family: 'Segoe UI';direction:rtl;font-size:small;" />
                         </MudCardContent>
-                        <div style="text-align:center;margin:10px;">
-                            <button class="btn btn-link" Title="تغييرات ذخيره شود" @onclick="() => BtnSavePaper()">
-                            <img class="pulse-animation" src="/img/icoSave1.png" width="24" />
-                            </button>
+                        <div class ="d-flex gap-3 justify-center" style="text-align:center;margin:20px;">
+                        @if (appState.UserRole == "Admin")
+                            {
+                                <MudButton Variant="Variant.Outlined"
+                                       Color="Color.Warning"
+                                       Size="Size.Small"
+                                       StartIcon="@Icons.Material.Filled.Redo"
+                                       OnClick="@(() => BtnSubmitPaper())"
+                                       Style="font-family:tahoma;font-size:small;">
+                                به نويسنده بازگردانده شود
+                                </MudButton>
+                            }
+                            <MudButton Variant="Variant.Outlined"
+                                   Color="Color.Primary"
+                                   Size="Size.Small"
+                                   StartIcon="@Icons.Material.Filled.Save"
+                                   OnClick="@(() => BtnSavePaper())"
+                                   Style="font-family:tahoma;font-size:small;">
+                            ذخيره شود
+                            </MudButton>
                         </div>
                     </MudCard>
                 </MudContainer>
@@ -291,6 +315,7 @@
     private MudSelect<int> refDepartments;
     private MudSelect<int> refPaperTypes;
     private MudSelect<int> refPaperFields;
+    private MudSelect<int> refPaperLang;
     private MudNumericField<int> refZorder;
     private MudNumericField<int> refYearEn;
     private MudNumericField<int> refYearFa;
@@ -316,6 +341,7 @@
     private bool _firstRender = true;
     private int _papertypeid = 0;
     private int _paperfieldid = 0;
+    private int _paperlang = 0;
     public bool IsOpen { get; set; } = true;
 
     //LifeCycleEvents
@@ -329,21 +355,7 @@
             }
         else
             {
-            _paperfieldid = 0;
-            _papertypeid = 0;
-            paper = await be.Read_PaperAsync(Convert.ToInt32(appState.PaperId));
-            lstAuthors.Clear();
-            lstAuthorsOfThisPaper.Clear();
-            lstDepartments.Clear();
-            lstPaperTypes.Clear();
-            lstPaperFields.Clear();
-            lstAuthorsOfThisPaper = await be.Read_PaperAuthorsAsync(paper.PaperId);
-            lstAuthors = await be.Read_AllAuthorsAsync();
-            lstDepartments = await be.Read_DepartmentsAsync();
-            lstPaperTypes = await be.Read_PaperTypesAsync();
-            lstPaperFields = await be.Read_PaperFieldsAsync();
-            _paperfieldid = string.IsNullOrEmpty(paper.PaperFieldId.ToString()) ? 0 : paper.PaperFieldId;
-            _papertypeid = paper.PaperTypeId;
+            await ReadPaper();
             }
         }
     protected override async Task OnAfterRenderAsync (bool firstRender)
@@ -351,7 +363,6 @@
         if (_firstRender)
             {
             _firstRender = false;
-            await Task.Delay(1);
             }
         }
     private void TriggerRender ()
@@ -364,8 +375,65 @@
         }
     public void Open () => IsOpen = true;
     //Methods
-    private void BtnSavePaper ()
+    private async Task ReadPaper ()
         {
+        _paperfieldid = 0;
+        _papertypeid = 0;
+        //Get Paper Data
+        paper = await be.Read_PaperAsync(Convert.ToInt32(appState.PaperId));
+        _paperlang = 0;
+        _paperlang = paper.PaperLang switch
+            {
+                "Fa" => 1,
+                "En" => 2,
+                "Fr" => 3,
+                "Gr" => 4,
+                "Ar" => 5,
+                _ => 0
+                };
+        //Get Lists
+        lstAuthors.Clear();
+        lstAuthorsOfThisPaper.Clear();
+        lstDepartments.Clear();
+        lstPaperTypes.Clear();
+        lstPaperFields.Clear();
+        lstAuthorsOfThisPaper = await be.Read_PaperAuthorsAsync(paper.PaperId);
+        lstAuthors = await be.Read_AllAuthorsAsync();
+        lstDepartments = await be.Read_DepartmentsAsync();
+        lstPaperTypes = await be.Read_PaperTypesAsync();
+        lstPaperFields = await be.Read_PaperFieldsAsync();
+        _paperfieldid = string.IsNullOrEmpty(paper.PaperFieldId.ToString()) ? 0 : paper.PaperFieldId;
+        _papertypeid = paper.PaperTypeId;
+
+        }
+    private async Task BtnSavePaper ()
+        {
+        paper.PaperLang = _paperlang switch
+            {
+                1 => "Fa",
+                2 => "En",
+                3 => "Fr",
+                4 => "Gr",
+                5 => "Ar",
+                _ => "--"
+                };
+        if (paper.PaperLang == "--")
+            {
+            Snackbar.Add($"\n\nLanguage ?", Severity.Warning);
+            return;
+            }
+        paper.PaperTypeId = _papertypeid;
+        paper.PaperFieldId = _paperfieldid;
+        paper.PaperTags = 2;
+        bool result = await be.Update_PaperAsync(paper);
+        if (result)
+            {
+            Snackbar.Add($"\n\nSaved", Severity.Success);
+            }
+        else
+            {
+            Snackbar.Add($"\n\nFailed", Severity.Warning);
+            }
         appState.SetCmd("");
         }
     //Paper-Author
@@ -420,6 +488,17 @@
             StateHasChanged();
             }
         }
+    public async Task BtnSubmitPaper ()
+        {
+        appState.SetPaperId(paper.PaperId);
+        paper.PaperTags = (appState.UserRole == "Admin") ? 2 : 0;
+        bool result = await be.Update_PaperAsync(paper);
+        if (result)
+            {
+            Snackbar.Add($"\n\nارسال شد", Severity.Success);
+            BtnBackToPapers ();
+            }
+        }
     //ON CHANGED
     private async Task OnAuthorChanged (int newValue)
         {
@@ -443,6 +522,12 @@
     private async Task OnPaperFieldChanged (int newValue)
         {
         _paperfieldid = newValue;
+        StateHasChanged();
+        //await refUser.FocusAsync();
+        }
+    private async Task OnPaperLangChanged (int newValue)
+        {
+        _paperlang = newValue;
         StateHasChanged();
         //await refUser.FocusAsync();
         }
