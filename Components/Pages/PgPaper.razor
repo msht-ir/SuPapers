@@ -5,6 +5,7 @@
 @inject IJSRuntime JSRuntine
 @inject ISnackbar Snackbar
 @inject Services be
+@inject IDialogService DialogService
 
 <PageTitle>Paper</PageTitle>
 @if (IsOpen)
@@ -509,18 +510,27 @@
             Snackbar.Add($"\n\nتنها آتور را حذف نکنيد", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             return;
             }
-        appState.SetPaperId(paper.PaperId);
-        PaperAuthor paperAuthor = new PaperAuthor()
+        else
             {
-            PaperAuthorId = 1, //I will delete this PaperAuthor by other ids, here just to prevent error
-            PaperId = paper.PaperId,
-            AuthorId = author.AuthorId,
-            ZOrder = 1 //here just to prevent error
-            };
-        bool result = await be.Delete_PaperAuthorByIdsAsync(paperAuthor);
-        lstAuthorsOfThisPaper.Clear();
-        lstAuthorsOfThisPaper = await be.Read_PaperAuthorsAsync(paper.PaperId);
-        StateHasChanged();
+            //ASK
+            var message = new MarkupString($"<hr>نويسنده حذف شود؟ مطمئن هستيد؟ <br/><br/>Do you want to <span style='color:indianred'>DELETE</span>  this author?<br/><br/><div style='text-align:center'><img src='/img/icoDelete.png' width='70'/></div><br><hr>");
+            bool? confirmResult = await DialogService.ShowMessageBox(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "No");
+            if (confirmResult == true)
+                {
+                appState.SetPaperId(paper.PaperId);
+                PaperAuthor paperAuthor = new PaperAuthor()
+                    {
+                    PaperAuthorId = 1, //I will delete this PaperAuthor by other ids, here just to prevent error
+                    PaperId = paper.PaperId,
+                    AuthorId = author.AuthorId,
+                    ZOrder = 1 //here just to prevent error
+                    };
+                bool result = await be.Delete_PaperAuthorByIdsAsync(paperAuthor);
+                lstAuthorsOfThisPaper.Clear();
+                lstAuthorsOfThisPaper = await be.Read_PaperAuthorsAsync(paper.PaperId);
+                StateHasChanged();
+                }
+            }
         }
     private async Task BtnAuthorAccount (Author author)
         {

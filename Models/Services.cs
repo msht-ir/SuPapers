@@ -203,11 +203,12 @@ namespace SuPapers.Models.Services
         #endregion
 
         #region PAPER
-        public async Task<bool> Create_PaperAsync (Paper paper)
+        public async Task<int> Create_PaperAsync (Paper paper)
             {
             string? connString = _config.GetConnectionString ("cnni");
             string sql = @"INSERT INTO Papers (PaperTypeId , PaperFieldId, PaperLang, YearEn, YearFa, PaperTitleEn, PaperTitleFa, JournalName, Detail, URL, PaperNotes, PaperTags) 
-                            VALUES (@papertypeid @paperfieldid, @paperlang, @yearen, @yearfa, @papertitleen, @papertitlefa, @journalname, @detail, @url, @papernotes, @papertags)";
+                            VALUES (@papertypeid, @paperfieldid, @paperlang, @yearen, @yearfa, @papertitleen, @papertitlefa, @journalname, @detail, @url, @papernotes, @papertags);
+                            SELECT CAST (scope_identity() AS int) ";
             using SqlConnection cnn = new (connString);
             await cnn.OpenAsync ();
             SqlCommand cmd = new (sql, cnn);
@@ -223,9 +224,9 @@ namespace SuPapers.Models.Services
             cmd.Parameters.AddWithValue ("@url", paper.URL);
             cmd.Parameters.AddWithValue ("@papernotes", paper.PaperNotes);
             cmd.Parameters.AddWithValue ("@papertags", paper.PaperTags);
-            int i = await cmd.ExecuteNonQueryAsync ();
+            int i = (int)await cmd.ExecuteScalarAsync ();
             await cnn.CloseAsync ();
-            return true;
+            return i;
             }
         public async Task<List<Paper>> Read_PapersAsync (string mode, int authorid)
             {
