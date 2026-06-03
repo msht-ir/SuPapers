@@ -27,9 +27,9 @@
                 <MudContainer Class="mt-2 px-0">
                     <MudCard Class="mx-0" elevation="2">
                         <MudCardContent Style="background-color: rgba(250,250,250);padding:20px;">
-                        <MudTextField @ref="refPaperFa" @bind-Value="paper.PaperTitleFa" Label="" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="3" Style="font-family: 'Segoe UI';direction:rtl;font-size:small;" />
-                        <MudTextField @ref="refPaperEn" @bind-Value="paper.PaperTitleEn" Label="Title" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="3" Style="font-family: 'Segoe UI';font-size:small;" />
-                        <hr style="color:red;" />
+                        <MudTextField @ref="refPaperFa" @bind-Value="paper.PaperTitleFa" Label="" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="2" Style="font-family: 'Segoe UI';direction:rtl;font-size:small;" />
+                        <MudTextField @ref="refPaperEn" @bind-Value="paper.PaperTitleEn" Label="Title" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="2" Style="font-family: 'Segoe UI';font-size:small;" />
+                        @* <hr style="color:red;" /> *@
                             <div class="d-flex gap-5">
                             <MudNumericField @ref="refYearEn" @bind-Value="paper.YearEn" Label="سال ميلادي" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family: 'Segoe UI';font-size:small;" />
                             <MudNumericField @ref="refYearFa" @bind-Value="paper.YearFa" Label="سال شمسي" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family: 'Segoe UI';font-size:small;" />
@@ -48,7 +48,14 @@
                                     <h6 style="direction:rtl;text-align:right;padding:15px;">نام ژورنال يا کنفرانس</h6>
                                     </td>
                                     <td>
-                                    <MudTextField @ref="refPaperFa" @bind-Value="paper.JournalName" Label="" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family: 'Segoe UI';direction:rtl;font-size:small;" />
+                                    <MudTextField @ref="refPaperFa"
+                                                  @bind-Value="paper.JournalName"
+                                                  Label=""
+                                                  Variant="Variant.Outlined"
+                                                  Margin="Margin.Dense"
+                                                  Autocomplete="off"
+                                                  Class="my-textfield"
+                                                  Style="font-family: 'Segoe UI';direction:rtl;font-size:small;" />
                                     </td>
                                 </tr>
                                 <tr>
@@ -56,47 +63,58 @@
                                     <h6 style="direction:rtl;text-align:right;padding:15px;">شماره، صفحه و مشخصات</h6>
                                     </td>
                                     <td>
-                                    <MudTextField @ref="refDetail" @bind-Value="paper.Detail" Label="" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family: 'Segoe UI';font-size:small;" />
+                                    <MudTextField @ref="refDetail"
+                                                  @bind-Value="paper.Detail"
+                                                  Label=""
+                                                  Variant="Variant.Outlined"
+                                                  Margin="Margin.Dense"
+                                                  Autocomplete="off"
+                                                  Class="my-textfield"
+                                                  Style="font-family: 'Segoe UI';font-size:small;" />
                                     </td>
                                 </tr>
                             </table>
-                        <MudTextField @ref="refUrl" @bind-Value="paper.URL" Label="آدرس وب مقاله" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family: 'Segoe UI';" />
+                        <MudTextField @ref="refUrl"
+                                      @bind-Value="paper.URL"
+                                      Label="URL (web page)"
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense"
+                                      Autocomplete="off"
+                                      Class="my-textfield"
+                                      Style="font-family: 'Segoe UI';" />
 
-                            <table style="direction:rtl;">
-                                <tr>
-                                    <td style="width:25%; white-space:nowrap;">
-                                    <h6 style="direction:rtl;text-align:right;padding:15px;">رشته</h6>
-                                    </td>
-                                    <td>
-                                    @* PAPER FIELDS *@
-                                        <MudSelect T="int" @ref="refPaperFields" Label="" Value="_paperfieldid" ValueChanged="OnPaperFieldChanged" Class="w-auto my-select" Variant="Variant.Outlined" Margin="Margin.Dense" Style="text-align:right;color:royalblue;width:140px;font-size:small;min-width:320px;">
-                                        <MudSelectItem Value="0"><span style="text-align:right;">Select</span></MudSelectItem>
-                                        @foreach (var paperfield in lstPaperFields)
-                                            {
-                                            <MudSelectItem Style="text-align:right;" Value="@paperfield.PaperFieldId"><span style="font-family:tahoma;text-align:right;font-size:small;">@paperfield.PaperFieldFa</span></MudSelectItem>
-                                            }
-                                        </MudSelect>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td style="width:25%; white-space:nowrap;">
-                                    <h6 style="direction:rtl;text-align:right;padding:15px;">نوع مقاله</h6>
-                                    </td>
-                                    <td>
-                                    @* PAPER TYPES *@
-                                        <MudSelect T="int" @ref="refPaperTypes" Label="" Value="_papertypeid" ValueChanged="OnPaperTypeChanged" Class="w-auto my-select" Variant="Variant.Outlined" Margin="Margin.Dense" Style="text-align:right;color:royalblue;width:140px;font-size:small;min-width:320px;">
-                                        <MudSelectItem Value="0"><span style="text-align:right;">Select</span></MudSelectItem>
-                                        @foreach (var papertype in lstPaperTypes)
-                                            {
-                                            <MudSelectItem Style="text-align:right;" Value="@papertype.PaperTypeId"><span style="font-family:tahoma;text-align:right;font-size:small;">@papertype.PaperTypeFa</span></MudSelectItem>
-                                            }
-                                        </MudSelect>
-                                    </td>
-                                </tr>
-                            </table>
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3" Justify="Justify.FlexStart" Style="direction:rtl">
+                            <h6 style="direction:rtl; text-align:right; margin: 0; white-space: nowrap;">رشته</h6>
+                            @* PAPER FIELDS *@
+                                <MudSelect T="int" @ref="refPaperFields" Label="" Value="_paperfieldid" ValueChanged="OnPaperFieldChanged"
+                                       Class="my-select" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                       Style="width: 250px; color:royalblue; font-size:small; text-align:right">
+                                <MudSelectItem Value="0"><span style="text-align:right;">Select</span></MudSelectItem>
+                                @foreach (var paperfield in lstPaperFields)
+                                    {
+                                        <MudSelectItem Style="text-align:right;" Value="@paperfield.PaperFieldId">
+                                        <span style="font-family:tahoma;text-align:right;font-size:small;">@paperfield.PaperFieldFa</span>
+                                        </MudSelectItem>
+                                    }
+                                </MudSelect>
+                            <h6 style="direction:rtl; text-align:right; margin: 0; white-space: nowrap;">نوع مقاله</h6>
+                            @* PAPER TYPES *@
+                                <MudSelect T="int" @ref="refPaperTypes" Label="" Value="_papertypeid" ValueChanged="OnPaperTypeChanged"
+                                       Class="my-select" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                       Style="width: 250px; color:royalblue; font-size:small; text-align:right">
+                                <MudSelectItem Value="0"><span style="text-align:right;">Select</span></MudSelectItem>
+                                @foreach (var papertype in lstPaperTypes)
+                                    {
+                                        <MudSelectItem Style="text-align:right;" Value="@papertype.PaperTypeId">
+                                        <span style="font-family:tahoma;text-align:right;font-size:small;">@papertype.PaperTypeFa</span>
+                                        </MudSelectItem>
+                                    }
+                                </MudSelect>
+
+                            </MudStack>
                         <hr style="color:red" />
                         <h6 style="direction:rtl;text-align:right;">يادداشت</h6>
-                        <MudTextField @ref="refDetail" @bind-Value="paper.PaperNotes" Label="" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="3" Style="font-family: 'Segoe UI';direction:rtl;font-size:small;" />
+                        <MudTextField @ref="refDetail" @bind-Value="paper.PaperNotes" Label="" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Lines="2" Style="font-family: 'Segoe UI';direction:rtl;font-size:small;" />
                         </MudCardContent>
                         <div class="d-flex gap-3 justify-center" style="text-align:center;margin:20px;">
                         @if (appState.UserRole == "Admin")
@@ -131,10 +149,10 @@
                             <MudCard Class="mx-0" elevation="2">
                                 <div>
                                     <MudCardContent Style="background-color: rgba(250,250,250);padding:40px;">
-                                        <div class="mb-2 style="text-align:right; margin-right:30px; margin-left:30px;">
+                                        <div class="mb-2" style="text-align:right; margin-right:30px; margin-left:30px;">
                                         @* DEPARTMENT *@
-                                            <MudSelect T="int" @ref="refDepartments" Label="گروه آموزشي" Value="_departmentid" ValueChanged="OnDepartmentChanged" Class="w-auto my-select" Variant="Variant.Outlined" Margin="Margin.Dense" Style="text-align:right;color:royalblue;width:140px;font-size:small;min-width:320px;">
-                                            <MudSelectItem Value="0"><span style="text-align:right;">Select</span></MudSelectItem>
+                                            <MudSelect T="int" @ref="refDepartments" Label="" Value="_departmentid" ValueChanged="OnDepartmentChanged" Class="w-auto my-select" Variant="Variant.Outlined" Margin="Margin.Dense" Style="text-align:right;color:royalblue;width:140px;font-size:small;min-width:320px;">
+                                            <MudSelectItem Value="0"><span style="text-align:right;">گروه آموزشي</span></MudSelectItem>
                                             @foreach (var department in lstDepartments)
                                                 {
                                                 <MudSelectItem Style="text-align:right;" Value="@department.DepartmentId"><span style="font-family:tahoma;text-align:right;font-size:small;">@department.DepartmentFa</span></MudSelectItem>
@@ -230,7 +248,7 @@
                                         </div>
                                     <br />
                                         <MudButton Variant="Variant.Outlined"
-                                               Color="Color.Warning"
+                                               Color="Color.Info"
                                                Size="Size.Small"
                                                StartIcon="@Icons.Material.Filled.Add"
                                                OnClick="@(() => BtnAddNewAuthor())"
@@ -372,11 +390,11 @@
     private Account account = new Account();
     private Author author = new Author();
     private Paper paper = new Paper();
-    List<Author> lstAuthors = new();
-    List<Author> lstAuthorsOfThisPaper = new();
-    List<Department> lstDepartments = new();
-    List<PaperType> lstPaperTypes = new();
-    List<PaperField> lstPaperFields = new();
+    private List<Author> lstAuthors = new();
+    private List<Author> lstAuthorsOfThisPaper = new();
+    private List<Department> lstDepartments = new();
+    private List<PaperType> lstPaperTypes = new();
+    private List<PaperField> lstPaperFields = new();
     private string _cmd = "";
     private int _authorid = 0;
     private int _zOrder = 2;
@@ -436,15 +454,20 @@
                 };
         //Get Lists
         lstAuthors.Clear();
-        lstAuthorsOfThisPaper.Clear();
-        lstDepartments.Clear();
-        lstPaperTypes.Clear();
-        lstPaperFields.Clear();
-        lstAuthorsOfThisPaper = await be.Read_PaperAuthorsAsync(paper.PaperId);
         lstAuthors = await be.Read_AllAuthorsAsync();
+
+        lstAuthorsOfThisPaper.Clear();
+        lstAuthorsOfThisPaper = await be.Read_PaperAuthorsAsync(paper.PaperId);
+
+        lstDepartments.Clear();
         lstDepartments = await be.Read_DepartmentsAsync();
+
+        lstPaperTypes.Clear();
         lstPaperTypes = await be.Read_PaperTypesAsync();
+
+        lstPaperFields.Clear();
         lstPaperFields = await be.Read_PaperFieldsAsync();
+
         _paperfieldid = string.IsNullOrEmpty(paper.PaperFieldId.ToString()) ? 0 : paper.PaperFieldId;
         _papertypeid = paper.PaperTypeId;
 
@@ -496,40 +519,16 @@
         bool result = await be.Create_PaperAuthorAsync(paperAuthor);
         if (result)
             {
+            //remove approval
+            appState.SetPaperId(paper.PaperId);
+            paper.PaperTags = 2;
+            bool result2 = await be.Update_PaperAsync(paper);
+            //
             Snackbar.Add($"\n\nنويسنده اضافه شد", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
             lstAuthorsOfThisPaper.Clear();
             lstAuthorsOfThisPaper = await be.Read_PaperAuthorsAsync(paper.PaperId);
             _cmd = "";
             StateHasChanged();
-            }
-        }
-    public async Task BtnDeletePaperAuthor (Author author)
-        {
-        if (lstAuthorsOfThisPaper.Count == 1)
-            {
-            Snackbar.Add($"\n\nتنها آتور را حذف نکنيد", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
-            return;
-            }
-        else
-            {
-            //ASK
-            var message = new MarkupString($"<hr>نويسنده حذف شود؟ مطمئن هستيد؟ <br/><br/>Do you want to <span style='color:indianred'>DELETE</span>  this author?<br/><br/><div style='text-align:center'><img src='/img/icoDelete.png' width='70'/></div><br><hr>");
-            bool? confirmResult = await DialogService.ShowMessageBox(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "No");
-            if (confirmResult == true)
-                {
-                appState.SetPaperId(paper.PaperId);
-                PaperAuthor paperAuthor = new PaperAuthor()
-                    {
-                    PaperAuthorId = 1, //I will delete this PaperAuthor by other ids, here just to prevent error
-                    PaperId = paper.PaperId,
-                    AuthorId = author.AuthorId,
-                    ZOrder = 1 //here just to prevent error
-                    };
-                bool result = await be.Delete_PaperAuthorByIdsAsync(paperAuthor);
-                lstAuthorsOfThisPaper.Clear();
-                lstAuthorsOfThisPaper = await be.Read_PaperAuthorsAsync(paper.PaperId);
-                StateHasChanged();
-                }
             }
         }
     private async Task BtnAuthorAccount (Author author)
@@ -567,6 +566,40 @@
             }
         StateHasChanged();
         }
+    public async Task BtnDeletePaperAuthor (Author author)
+        {
+        if (lstAuthorsOfThisPaper.Count == 1)
+            {
+            Snackbar.Add($"\n\nتنها آتور را حذف نکنيد", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            return;
+            }
+        else
+            {
+            //ASK
+            var message = new MarkupString($"<hr>نويسنده حذف شود؟ مطمئن هستيد؟ <br/><br/>Do you want to <span style='color:indianred'>DELETE</span>  this author?<br/><br/><div style='text-align:center'><img src='/img/icoDelete.png' width='70'/></div><br><hr>");
+            bool? confirmResult = await DialogService.ShowMessageBox(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "No");
+            if (confirmResult == true)
+                {
+                appState.SetPaperId(paper.PaperId);
+                PaperAuthor paperAuthor = new PaperAuthor()
+                    {
+                    PaperAuthorId = 1, //I will delete this PaperAuthor by other ids, here just to prevent error
+                    PaperId = paper.PaperId,
+                    AuthorId = author.AuthorId,
+                    ZOrder = 1 //here just to prevent error
+                    };
+                bool result = await be.Delete_PaperAuthorByIdsAsync(paperAuthor);
+                //remove approval
+                appState.SetPaperId(paper.PaperId);
+                paper.PaperTags = 2;
+                bool result2 = await be.Update_PaperAsync(paper);
+                //
+                lstAuthorsOfThisPaper.Clear();
+                lstAuthorsOfThisPaper = await be.Read_PaperAuthorsAsync(paper.PaperId);
+                StateHasChanged();
+                }
+            }
+        }
     //Author
     private void BtnAddNewAuthor ()
         {
@@ -598,13 +631,19 @@
         }
     public async Task BtnSubmitPaper ()
         {
-        appState.SetPaperId(paper.PaperId);
-        paper.PaperTags = (appState.UserRole == "Admin") ? 2 : 0;
-        bool result = await be.Update_PaperAsync(paper);
-        if (result)
+        //ASK
+        var message = new MarkupString($"<hr>مقاله ارجاع داده شود؟ مطمئن هستيد؟ <br/><br/>Do you want to <span style='color:indianred'> SendBack</span>  this Paper?<br/><br/><div style='text-align:center'><img src='/img/_gifWait.gif' width='180'/></div><br><hr>");
+        bool? confirmResult = await DialogService.ShowMessageBox(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "No");
+        if (confirmResult == true)
             {
-            Snackbar.Add($"\n\nارسال شد", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
-            BtnBackToPapers();
+            appState.SetPaperId(paper.PaperId);
+            paper.PaperTags = (appState.UserRole == "Admin") ? 2 : 0;
+            bool result = await be.Update_PaperAsync(paper);
+            if (result)
+                {
+                Snackbar.Add($"\n\nارسال شد", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+                BtnBackToPapers();
+                }
             }
         }
     //ON CHANGED

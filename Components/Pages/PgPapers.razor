@@ -10,6 +10,7 @@
 @* //appState.UserRole: Author | Admin *@
 
 <PageTitle>Papers</PageTitle>
+@* HEADER MENU *@
 <div style=" direction:rtl">
         <div class="d-flex justify-start mt-8">
             <MudButton Variant="Variant.Text"
@@ -19,95 +20,296 @@
                    Style="font-family:tahoma">
             خروج از سامانه
             </MudButton>
-        </div>
-        <MudContainer MaxWidth="MaxWidth.Medium" Class="mt-8">
-        <MudText Typo="Typo.h6" Class="mb-4" Style="text-align:center;font-family:tahoma;"> @appState.UserRole : @appState.Username</MudText>
-        <MudText Typo="Typo.h5" Class="mb-4" Style="text-align:center;font-family:tahoma;">لیست مقالات</MudText>
-        @* SEARCH *@
         @if (appState.UserRole == "Admin")
             {
-            @* USSRE: ADMIN *@
-            <hr style="color:red" />
-                <div class="d-flex align-content-center align-items-center">
-                    <MudButton Variant="Variant.Filled"
-                           Color="Color.Success"
-                           Size="Size.Small"
-                           StartIcon="@Icons.Material.Filled.Search"
-                           OnClick="@(() => BtnSearchPaperByAuthorId())"
-                           Style="font-family:tahoma;font-size:small;margin-left:20px;">
-                    جستجو
-                    </MudButton>
-                @* SELECT *@
-                    <MudSelect T="int" @ref="refAuthors"
-                           Label=""
-                           Value="_authorid"
-                           ValueChanged="OnAuthorChanged"
-                           Class="w-auto my-select"
-                           Variant="Variant.Outlined"
-                           Margin="Margin.Dense"
-                           Style="color:royalblue;width:140px;font-size:small;max-width:500px;">
-                    <MudSelectItem Value="0"><span style="font-family:tahoma;text-align:right;font-size:small;">نويسنده</span></MudSelectItem>
-                    @foreach (var author in lstAuthors)
-                        {
-                        <MudSelectItem Style="text-align:right;" Value="@author.AuthorId"><span style="font-family:tahoma;text-align:right;font-size:small;">@author.AuthorNameEn - @author.AuthorNameFa</span></MudSelectItem>
-                        }
-                    </MudSelect>
+                <MudButton Variant="Variant.Text"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="()=>BtnAddNewAuthor()"
+                       Style="font-family:tahoma;margin-left:20px;margin-right:20px;">
+                افزودن نويسنده جديد
+                </MudButton>
+                <MudButton Variant="Variant.Text"
+                       Color="Color.Dark"
+                       StartIcon="@Icons.Material.Filled.List"
+                       OnClick="()=>BtnGotoReports()"
+                       Style="font-family:tahoma;margin-left:20px;margin-right:20px;">
+                بخش گزارشات
+                </MudButton>
+            }
+        </div>
+    <hr />
+        <MudContainer MaxWidth="MaxWidth.Medium" Class="mt-8">
+        <MudText Typo="Typo.h6" Class="mb-4" Style="text-align:center;font-family:tahoma;"> @appState.UserRole : @appState.Username</MudText>
+        @* ADD/EDIT AUTHOR *@
+        @if ((_cmd == "addnewauthor") || (_cmd == "editauthor"))
+            {
+                <div style="text-align:center;">
+                <hr style="color:red" />
+                @if (_cmd == "addnewauthor")
+                    {
+                    <h5>ايجاد نويسنده جديد</h5>
+                    }
+                else
+                    {
+                    <h5>ويرايش مشخصات نويسنده</h5>
+                    }
                 </div>
+                <MudContainer Class="mt-2 px-0">
+                    <MudCard Class="mx-0" elevation="2">
+                        <div>
+                            <MudCardContent Style="background-color: rgba(250,250,250);padding:40px;">
+                                <div class="mb-2" style="text-align:right; margin-right:30px; margin-left:30px;">
+                                    <MudSelect T="int" @ref="refDepartments" Label="" Value="_departmentid" ValueChanged="OnDepartmentChanged" Class="w-auto my-select" Variant="Variant.Outlined" Margin="Margin.Dense" Style="text-align:right;color:royalblue;width:140px;font-size:small;min-width:200px;">
+                                    <MudSelectItem Value="0"><span style="text-align:right;font-family:Tahoma;">گروه آموزشي</span></MudSelectItem>
+                                    @foreach (var department in lstDepartments)
+                                        {
+                                        <MudSelectItem Style="text-align:right;" Value="@department.DepartmentId"><span style="font-family:tahoma;text-align:right;font-size:small;">@department.DepartmentFa</span></MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                    <table style="direction:rtl;">
+                                        <tr>
+                                            <td style="width:25%; white-space:nowrap;">
+                                            <h6 style="direction:rtl;text-align:right;padding:15px;">نام نويسنده</h6>
+                                            </td>
+                                            <td>
+                                            <MudTextField @ref="refAuthorFa" @bind-Value="author.AuthorNameFa" Label="" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family: 'Segoe UI';direction:rtl;font-size:small;" />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="width:25%; white-space:nowrap;">
+                                            <h6 style="direction:rtl;text-align:left;padding:15px;">نام لاتين</h6>
+                                            </td>
+                                            <td style="direction:ltr">
+                                            <MudTextField @ref="refAuthorEn" @bind-Value="author.AuthorNameEn" Label="Name" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family: 'Segoe UI';direction:ltr;font-size:small;" />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="width:25%; white-space:nowrap;">
+                                            <h6 style="direction:rtl;text-align:left;padding:15px;">شماره همراه</h6>
+                                            </td>
+                                            <td style="direction:ltr">
+                                            <MudTextField @ref="refAuthorMobile" @bind-Value="author.Mobile" Label="Mobile" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family: 'Segoe UI';direction:ltr;font-size:small;" />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="width:25%; white-space:nowrap;">
+                                            <h6 style="direction:rtl;text-align:left;padding:15px;">ايميل</h6>
+                                            </td>
+                                            <td style="direction:ltr">
+                                            <MudTextField @ref="refAuthorEmail" @bind-Value="author.Email" Label="Email" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family: 'Segoe UI';direction:ltr;font-size:small;" />
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            <hr />
+                                <div class="d-flex align-content-center align-items-center justify-content-center">
+                                    <MudButton Variant="Variant.Outlined"
+                                           Color="Color.Primary"
+                                           Size="Size.Small"
+                                           StartIcon="@Icons.Material.Filled.Save"
+                                           OnClick="@(() => BtnSaveAuthor())"
+                                           Style="font-family:tahoma;margin:15px; padding-left:30px;">
+                                    ذخيره
+                                    </MudButton>
+                                    <MudButton Variant="Variant.Outlined"
+                                           Color="Color.Secondary"
+                                           Size="Size.Small"
+                                           StartIcon="@Icons.Material.Filled.Cancel"
+                                           OnClick="@(() => BtnCancel())"
+                                           Style="font-family:tahoma;margin:15px; padding-left:30px;">
+                                    انصراف
+                                    </MudButton>
+                                </div>
+                            </MudCardContent>
+                        </div>
+                    </MudCard>
+                </MudContainer>
             }
         else
             {
-            @* USSRE: AUTHOR *@
+            <MudText Typo="Typo.h5" Class="mb-4" Style="text-align:center;font-family:tahoma;">لیست مقالات</MudText>
+            @* A) USSRE ADMIN*@
+            @if (appState.UserRole == "Admin")
+                {
+                <hr style="color:red" />
+                    <div class="d-flex align-content-center align-items-center">
+                        <MudButton Variant="Variant.Filled"
+                               Color="Color.Success"
+                               Size="Size.Small"
+                               StartIcon="@Icons.Material.Filled.List"
+                               OnClick="@(() => BtnEditAuthor())"
+                               Style="font-family:tahoma;font-size:small;margin-left:26px;">
+                        ويرايش نويسنده
+                        </MudButton>
+                    <MudAutocomplete T="int"
+                                     Label=""
+                                     @bind-Value="_authorid"
+                                     SearchFunc="@SearchAuthors"
+                                     ToStringFunc="@(authorId => GetAuthorName(authorId))"
+                                     Variant="Variant.Outlined"
+                                     Margin="Margin.Dense"
+                                     OnAdornmentClick="BtnSearchPaperByAuthorId"
+                                     style="font-family:tahoma;text-align:right;font-size:small;color:royalblue;width:500px;font-size:small;"
+                                     Adornment="Adornment.Start"
+                                     AdornmentIcon="@Icons.Material.Filled.Search" />
+
+                    </div>
+                    <div class="d-flex align-content-center align-items-center">
+                    <h6 style="direction:rtl;text-align:right; margin-left:25px;">جستجوي نويسندگان</h6>
+                    <MudTextField @ref="refSearchKeyword"
+                                  @bind-Value="_keyword"
+                                  OnKeyDown="HandleKey_Searchbox"
+                                  Label=""
+                                  Variant="Variant.Outlined"
+                                  Margin="Margin.Dense"
+                                  Immediate="true"
+                                  Adornment="Adornment.End"
+                                  AdornmentIcon="@Icons.Material.Filled.Search"
+                                  OnAdornmentClick="BtnSearchPaperByAuthorKeyword"
+                                  Style="font-family:tahoma;direction:ltr;max-width:500px;"
+                                  Class="my-textfield" />
+                    </div>
+                }
+            else
+                {
+                <hr style="color:red" />
+                    <div class="d-flex align-content-center align-items-center">
+                        <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               Size="Size.Small"
+                               StartIcon="@Icons.Material.Filled.Add"
+                               OnClick="@(() => BtnAddNewPaperByAuthorId())"
+                               Style="font-family:tahoma;font-size:small;margin-left:20px;">
+                        مقاله جديد
+                        </MudButton>
+                    </div>
+                }
             <hr style="color:red" />
-                <div class="d-flex align-content-center align-items-center">
-                    <MudButton Variant="Variant.Filled"
-                           Color="Color.Primary"
-                           Size="Size.Small"
-                           StartIcon="@Icons.Material.Filled.Add"
-                           OnClick="@(() => BtnAddNewPaperByAuthorId())"
-                           Style="font-family:tahoma;font-size:small;margin-left:20px;">
-                    مقاله جديد
-                    </MudButton>
-                </div>
-            }
-        <hr style="color:red" />
-        @if (lstSearchedPapers.Count >= 1)
-            {
-            <h5 style="margin-bottom:20px;color:indianred">نتيجه جستجو</h5>
-                <MudTable Items="@lstSearchedPapers" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="5" Class="pa-2" Style="border-radius: 12px;">
-                    <HeaderContent>
-                    <MudTh>سال میلادی</MudTh>
-                    <MudTh>عنوان مقاله</MudTh>
-                    <MudTh>يادداشت</MudTh>
-                    <MudTh>عملیات</MudTh>
-                    </HeaderContent>
-                    <RowTemplate>
-                    @if (@context.PaperTags == 2)
-                        {
-                        <MudTd DataLabel="Year" Style="color:indianred">@context.YearEn<br />Au</MudTd>
-                        }
-                    else if (@context.PaperTags == 0)
-                        {
-                        <MudTd DataLabel="Year" Style="color:royalblue">@context.YearEn<br />Ad</MudTd>
-                        }
-                    else if ((@context.PaperTags & 1) == 1)
-                        {
-                        <MudTd DataLabel="Year" Style="color:darkgreen">@context.YearEn<br />OK</MudTd>
-                        }
-                        <MudTd DataLabel="Paper">
-                        @(string.IsNullOrWhiteSpace(context.PaperTitleEn) ? context.PaperTitleFa : context.PaperTitleEn)
-                        </MudTd>
-                    <MudTd DataLabel="Author">@context.PaperNotes</MudTd>
-                        <MudTd DataLabel="Action">
-                            <MudButton Variant="Variant.Outlined"
-                                   Color="Color.Success"
-                                   Size="Size.Small"
-                                   StartIcon="@Icons.Material.Filled.Edit"
-                                   OnClick="@(() => BtnEditPaper(context))"
-                                   Style="font-family:tahoma;font-size:small;">
-                            @* ویرایش *@
-                            </MudButton>
-                        @if ((@context.PaperTags & 2) == 0)
+            @if (lstSearchedPapers.Count >= 1)
+                {
+                @* SEARCH RESULT *@
+                <h5 style="margin-bottom:20px;color:indianred;text-align:center">نتيجه جستجو : @lstSearchedPapers.Count مورد</h5>
+                    <MudTable Items="@lstSearchedPapers" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="5" Class="pa-2" Style="border-radius: 12px;">
+                        <HeaderContent>
+                        <MudTh>سال میلادی</MudTh>
+                        <MudTh>عنوان مقاله</MudTh>
+                        <MudTh>يادداشت</MudTh>
+                        <MudTh>عملیات</MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                        @if (@context.PaperTags == 2)
                             {
+                            <MudTd DataLabel="Year" Style="color:indianred">@context.YearEn<br />Au</MudTd>
+                            }
+                        else if (@context.PaperTags == 0)
+                            {
+                            <MudTd DataLabel="Year" Style="color:royalblue">@context.YearEn<br />Ad</MudTd>
+                            }
+                        else if ((@context.PaperTags & 1) == 1)
+                            {
+                            <MudTd DataLabel="Year" Style="color:darkgreen">@context.YearEn<br />OK</MudTd>
+                            }
+                            <MudTd DataLabel="Paper">
+                            @(string.IsNullOrWhiteSpace(context.PaperTitleEn) ? context.PaperTitleFa : context.PaperTitleEn)
+                            </MudTd>
+                        <MudTd DataLabel="Author">@context.PaperNotes</MudTd>
+                            <MudTd DataLabel="Action">
+                                <MudButton Variant="Variant.Outlined"
+                                       Color="Color.Success"
+                                       Size="Size.Small"
+                                       StartIcon="@Icons.Material.Filled.Edit"
+                                       OnClick="@(() => BtnEditPaper(context))"
+                                       Style="font-family:tahoma;font-size:small;">
+                                @* ویرایش *@
+                                </MudButton>
+                            @if ((@context.PaperTags & 2) == 0)
+                                {
+                                <br />
+                                <br />
+                                    <MudButton Variant="Variant.Outlined"
+                                           Color="Color.Warning"
+                                           Size="Size.Small"
+                                           StartIcon="@Icons.Material.Filled.Redo"
+                                           OnClick="@(() => BtnSubmitPaper(context))"
+                                           Style="font-family:tahoma;font-size:small;">
+                                    @* ارسال *@
+                                    </MudButton>
+                                }
+                            <br />
+                            <br />
+                            @if (appState.UserRole == "Author")
+                                {
+                                    <MudButton Variant="Variant.Filled"
+                                           Color="Color.Secondary"
+                                           Size="Size.Small"
+                                           StartIcon="@Icons.Material.Filled.Delete"
+                                           OnClick="@(() => BtnDeletePaper(context))"
+                                           Style="font-family:tahoma;font-size:small;">
+                                    @* حذف شود *@
+                                    </MudButton>
+                                }
+                            else
+                                {
+                                    <MudButton Variant="Variant.Outlined"
+                                           Color="Color.Primary"
+                                           Size="Size.Small"
+                                           StartIcon="@Icons.Material.Filled.Approval"
+                                           OnClick="@(() => BtnApprovePaper(context))"
+                                           Style="font-family:tahoma;font-size:small;">
+                                    @* تاييد *@
+                                    </MudButton>
+                                }
+                            </MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                <br />
+                    <MudButton Variant="Variant.Filled"
+                           Color="Color.Info"
+                           Size="Size.Small"
+                           StartIcon="@Icons.Material.Filled.Clear"
+                           OnClick="@(() => BtnCancel())"
+                           Style="font-family:tahoma;font-size:small;margin-left:20px;padding-left:25px;padding-right:25px;">
+                    پاک کردن جستجو
+                    </MudButton>
+                <br />
+                <br />
+                <br />
+                <hr />
+                }
+            @* ADMIN / AUTHOR : WORKING PAPERS *@
+            @if (lstWorkingPapers.Count >= 1)
+                {
+                if (appState.UserRole == "Author")
+                    {
+                    <h5 style="margin-bottom:20px;color:indianred;text-align:center">مقالات در حال ويرايش</h5>
+                    }
+                else
+                    {
+                    <h5 style="margin-bottom:20px;color:indianred;text-align:center">جهت بررسي و تاييد</h5>
+                    }
+                    <MudTable Items="@lstWorkingPapers" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="5" Class="pa-2" Style="border-radius: 12px;">
+                        <HeaderContent>
+                        <MudTh>سال میلادی</MudTh>
+                        <MudTh>عنوان مقاله</MudTh>
+                        <MudTh>يادداشت</MudTh>
+                        <MudTh>عملیات</MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                        <MudTd DataLabel="Year">@context.YearEn</MudTd>
+                            <MudTd DataLabel="Paper">
+                            @(string.IsNullOrWhiteSpace(context.PaperTitleEn) ? context.PaperTitleFa : context.PaperTitleEn)
+                            </MudTd>
+                        <MudTd DataLabel="Author">@context.PaperNotes</MudTd>
+                            <MudTd DataLabel="Action">
+                                <MudButton Variant="Variant.Outlined"
+                                       Color="Color.Success"
+                                       Size="Size.Small"
+                                       StartIcon="@Icons.Material.Filled.Edit"
+                                       OnClick="@(() => BtnEditPaper(context))"
+                                       Style="font-family:tahoma;font-size:small;">
+                                @* ویرایش *@
+                                </MudButton>
                             <br />
                             <br />
                                 <MudButton Variant="Variant.Outlined"
@@ -118,148 +320,66 @@
                                        Style="font-family:tahoma;font-size:small;">
                                 @* ارسال *@
                                 </MudButton>
-                            }
-                        <br />
-                        <br />
-                        @if (appState.UserRole == "Author")
-                            {
+                            <br />
+                            <br />
+                            @if (appState.UserRole == "Author")
+                                {
+                                    <MudButton Variant="Variant.Filled"
+                                           Color="Color.Secondary"
+                                           Size="Size.Small"
+                                           StartIcon="@Icons.Material.Filled.Delete"
+                                           OnClick="@(() => BtnDeletePaper(context))"
+                                           Style="font-family:tahoma;font-size:small;">
+                                    @* حذف شود *@
+                                    </MudButton>
+                                }
+                            else
+                                {
+                                    <MudButton Variant="Variant.Outlined"
+                                           Color="Color.Primary"
+                                           Size="Size.Small"
+                                           StartIcon="@Icons.Material.Filled.Approval"
+                                           OnClick="@(() => BtnApprovePaper(context))"
+                                           Style="font-family:tahoma;font-size:small;">
+                                    @* تاييد *@
+                                    </MudButton>
+                                }
+                            </MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                }
+            //USER AUTHOR - APPROVED PAPERS
+            @if (appState.UserRole == "Author" && lstApprovedPapers.Count >= 1)
+                {
+                <h5 style="margin-bottom:20px;margin-top:40px;color:royalblue">مقالات تاييد شده</h5>
+                    <MudTable Items="@lstApprovedPapers" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="5" Class="pa-2" Style="border-radius: 12px;">
+                        <HeaderContent>
+                        <MudTh>سال میلادی</MudTh>
+                        <MudTh>عنوان مقاله</MudTh>
+                        <MudTh>يادداشت</MudTh>
+                        <MudTh>عملیات</MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                        <MudTd DataLabel="Year">@context.YearEn</MudTd>
+                            <MudTd DataLabel="Paper">
+                            @(string.IsNullOrWhiteSpace(context.PaperTitleEn) ? context.PaperTitleFa : context.PaperTitleEn)
+                            </MudTd>
+                        <MudTd DataLabel="Author">@context.PaperNotes</MudTd>
+                            <MudTd DataLabel="Action">
                                 <MudButton Variant="Variant.Filled"
-                                       Color="Color.Secondary"
-                                       Size="Size.Small"
-                                       StartIcon="@Icons.Material.Filled.Delete"
-                                       OnClick="@(() => BtnDeletePaper(context))"
-                                       Style="font-family:tahoma;font-size:small;">
-                                @* حذف شود *@
-                                </MudButton>
-                            }
-                        else
-                            {
-                                <MudButton Variant="Variant.Outlined"
                                        Color="Color.Primary"
                                        Size="Size.Small"
-                                       StartIcon="@Icons.Material.Filled.Approval"
-                                       OnClick="@(() => BtnApprovePaper(context))"
+                                       StartIcon="@Icons.Material.Filled.Edit"
+                                       OnClick="@(() => BtnEditPaper(context))"
                                        Style="font-family:tahoma;font-size:small;">
-                                @* تاييد *@
+                                @* ویرایش *@
                                 </MudButton>
-                            }
-                        </MudTd>
-                    </RowTemplate>
-                </MudTable>
-            <br />
-                <MudButton Variant="Variant.Filled"
-                       Color="Color.Info"
-                       Size="Size.Small"
-                       StartIcon="@Icons.Material.Filled.Clear"
-                       OnClick="@(() => BtnCancel())"
-                       Style="font-family:tahoma;font-size:small;margin-left:20px;text-align:center">
-                پاک کردن جستجو
-                </MudButton>
-            <br />
-            <br />
-            <hr />
-            }
-        @if (lstWorkingPapers.Count >= 1)
-            {
-            if (appState.UserRole == "Author")
-                {
-                <h5 style="margin-bottom:20px;color:indianred">در حال ويرايش</h5>
+                            </MudTd>
+                        </RowTemplate>
+                    </MudTable>
                 }
-            else
-                {
-                <h5 style="margin-bottom:20px;color:indianred">جهت بررسي و تاييد</h5>
-                }
-                <MudTable Items="@lstWorkingPapers" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="5" Class="pa-2" Style="border-radius: 12px;">
-                    <HeaderContent>
-                    <MudTh>سال میلادی</MudTh>
-                    <MudTh>عنوان مقاله</MudTh>
-                    <MudTh>يادداشت</MudTh>
-                    <MudTh>عملیات</MudTh>
-                    </HeaderContent>
-                    <RowTemplate>
-                    <MudTd DataLabel="Year">@context.YearEn</MudTd>
-                        <MudTd DataLabel="Paper">
-                        @(string.IsNullOrWhiteSpace(context.PaperTitleEn) ? context.PaperTitleFa : context.PaperTitleEn)
-                        </MudTd>
-                    <MudTd DataLabel="Author">@context.PaperNotes</MudTd>
-                        <MudTd DataLabel="Action">
-                            <MudButton Variant="Variant.Outlined"
-                                   Color="Color.Success"
-                                   Size="Size.Small"
-                                   StartIcon="@Icons.Material.Filled.Edit"
-                                   OnClick="@(() => BtnEditPaper(context))"
-                                   Style="font-family:tahoma;font-size:small;">
-                            @* ویرایش *@
-                            </MudButton>
-                        <br />
-                        <br />
-                            <MudButton Variant="Variant.Outlined"
-                                   Color="Color.Warning"
-                                   Size="Size.Small"
-                                   StartIcon="@Icons.Material.Filled.Redo"
-                                   OnClick="@(() => BtnSubmitPaper(context))"
-                                   Style="font-family:tahoma;font-size:small;">
-                            @* ارسال *@
-                            </MudButton>
-                        <br />
-                        <br />
-                        @if (appState.UserRole == "Author")
-                            {
-                                <MudButton Variant="Variant.Filled"
-                                       Color="Color.Secondary"
-                                       Size="Size.Small"
-                                       StartIcon="@Icons.Material.Filled.Delete"
-                                       OnClick="@(() => BtnDeletePaper(context))"
-                                       Style="font-family:tahoma;font-size:small;">
-                                @* حذف شود *@
-                                </MudButton>
-                            }
-                        else
-                            {
-                                <MudButton Variant="Variant.Outlined"
-                                       Color="Color.Primary"
-                                       Size="Size.Small"
-                                       StartIcon="@Icons.Material.Filled.Approval"
-                                       OnClick="@(() => BtnApprovePaper(context))"
-                                       Style="font-family:tahoma;font-size:small;">
-                                @* تاييد *@
-                                </MudButton>
-                            }
-                        </MudTd>
-                    </RowTemplate>
-                </MudTable>
             }
-        @if (appState.UserRole == "Author" && lstApprovedPapers.Count >= 1)
-            {
-            //APPROVED PAPERS
-            <h5 style="margin-bottom:20px;margin-top:40px;color:royalblue">تاييد شده</h5>
-                <MudTable Items="@lstApprovedPapers" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="5" Class="pa-2" Style="border-radius: 12px;">
-                    <HeaderContent>
-                    <MudTh>سال میلادی</MudTh>
-                    <MudTh>عنوان مقاله</MudTh>
-                    <MudTh>يادداشت</MudTh>
-                    <MudTh>عملیات</MudTh>
-                    </HeaderContent>
-                    <RowTemplate>
-                    <MudTd DataLabel="Year">@context.YearEn</MudTd>
-                        <MudTd DataLabel="Paper">
-                        @(string.IsNullOrWhiteSpace(context.PaperTitleEn) ? context.PaperTitleFa : context.PaperTitleEn)
-                        </MudTd>
-                    <MudTd DataLabel="Author">@context.PaperNotes</MudTd>
-                        <MudTd DataLabel="Action">
-                            <MudButton Variant="Variant.Filled"
-                                   Color="Color.Primary"
-                                   Size="Size.Small"
-                                   StartIcon="@Icons.Material.Filled.Edit"
-                                   OnClick="@(() => BtnEditPaper(context))"
-                                   Style="font-family:tahoma;font-size:small;">
-                            @* ویرایش *@
-                            </MudButton>
-                        </MudTd>
-                    </RowTemplate>
-                </MudTable>
-            }
-        @* Exit *@
+        @* FOOTER: EXIT *@
             <div class="d-flex justify-center mt-8">
                 <MudButton Variant="Variant.Text"
                        Color="Color.Error"
@@ -272,15 +392,26 @@
         </MudContainer>
     </div>
 @code {
+    private MudSelect<int> refDepartments;
     private MudSelect<int> refAuthors;
+    private MudTextField<string> refSearchKeyword;
     private Author author = new Author();
+    private MudTextField<string> refAuthorFa;
+    private MudTextField<string> refAuthorEn;
+    private MudTextField<string> refAuthorMobile;
+    private MudTextField<string> refAuthorEmail;
+    private MudTextField<string> refUsername;
+    private MudTextField<string> refPassword;
     List<Author> lstAuthors = new();
+    private string _keyword = "";
     private string _cmd = "";
     private int _authorid = 0;
     private Paper paper = new Paper();
+    private List<Department> lstDepartments = new();
     private List<Paper> lstWorkingPapers = new List<Paper>();
     private List<Paper> lstApprovedPapers = new List<Paper>();
     private List<Paper> lstSearchedPapers = new List<Paper>();
+    private int _departmentid = 0;
     private bool _firstRender = true;
 
     //LifeCycleEvents
@@ -313,12 +444,33 @@
         appState.OnChange -= TriggerRender;
         }
     //Methods
+    private async Task OnDepartmentChanged (int newValue)
+        {
+        _departmentid = newValue;
+        StateHasChanged();
+        //await refUser.FocusAsync();
+        }
     private async Task OnAuthorChanged (int newValue)
         {
         //update TeacherId from the event
         _authorid = newValue;
         StateHasChanged();
         //await refUser.FocusAsync();
+        }
+    private async Task HandleKey_Searchbox (KeyboardEventArgs e)
+        {
+        if (e.Key == "Enter")
+            {
+            // _cmd = "EnterKeyIsPressedForSearch";
+            await BtnSearchPaperByAuthorKeyword();
+            return;
+            }
+        if (e.Key == "Escape")
+            {
+            _keyword = "";
+            await InvokeAsync(StateHasChanged);
+            await refSearchKeyword.FocusAsync();
+            }
         }
     private async Task ReadPapers ()
         {
@@ -345,15 +497,38 @@
         }
     public async Task BtnSubmitPaper (Paper paper)
         {
-        appState.SetPaperId(paper.PaperId);
-        paper.PaperTags = (appState.UserRole == "Admin") ? 2 : 0;
-        bool result = await be.Update_PaperAsync(paper);
-        if (result)
+        //ASK
+        var message = new MarkupString($"<hr>مقاله ارجاع داده شود؟ مطمئن هستيد؟ <br/><br/>Do you want to <span style='color:indianred'> SendBack</span> this Paper?<br/><br/><div style='text-align:center'><img src='/img/_gifWait.gif' width='180'/></div><br><hr>");
+        bool? confirmResult = await DialogService.ShowMessageBox(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "No");
+        if (confirmResult == true)
             {
-            Snackbar.Add($"\n\nارسال شد", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
-            await ReadPapers();
-            StateHasChanged();
+            appState.SetPaperId(paper.PaperId);
+            paper.PaperTags = (appState.UserRole == "Admin") ? 2 : 0;
+            bool result = await be.Update_PaperAsync(paper);
+            if (result)
+                {
+                Snackbar.Add($"\n\nارسال شد", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+                await ReadPapers();
+                StateHasChanged();
+                }
             }
+        }
+    private async Task<IEnumerable<int>> SearchAuthors (string value, CancellationToken ct)
+        {
+        // If nothing is typed, return all authors or a subset
+        if (string.IsNullOrEmpty(value))
+            return lstAuthors.Select(x => x.AuthorId);
+
+        // Filter the list
+        return lstAuthors
+            .Where(x => x.AuthorNameEn.Contains(value, StringComparison.InvariantCultureIgnoreCase) ||
+                        x.AuthorNameFa.Contains(value))
+            .Select(x => x.AuthorId);
+        }
+    private string GetAuthorName (int id)
+        {
+        var author = lstAuthors.FirstOrDefault(a => a.AuthorId == id);
+        return author != null ? $"{author.AuthorNameEn} - {author.AuthorNameFa}" : "";
         }
     //Admin Buttons
     public async Task BtnApprovePaper (Paper paper)
@@ -432,15 +607,107 @@
         }
     public async Task BtnSearchPaperByAuthorId ()
         {
-        lstSearchedPapers.Clear();
-        lstSearchedPapers = await be.Read_PapersAsync("withAuthorByAuthorId", _authorid);
+        if (_authorid == 0)
+            {
+            lstSearchedPapers.Clear();
+            Snackbar.Add($"\n\nانتخاب نويسنده از ليست", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            return;
+            }
+        else
+            {
+            lstSearchedPapers.Clear();
+            lstSearchedPapers = await be.Read_PapersAsync("withAuthorByAuthorId", _authorid);
+            StateHasChanged();
+
+            }
+        }
+    public async Task BtnSearchPaperByAuthorKeyword ()
+        {
+        if (_keyword.Length < 3)
+            {
+            Snackbar.Add($"\n\nکليد واژه", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            return;
+            }
+        else
+            {
+            lstSearchedPapers.Clear();
+            lstSearchedPapers = await be.Read_PapersByAuthorKeywordAsync(_keyword);
+            StateHasChanged();
+            }
+        }
+    private async Task BtnAddNewAuthor ()
+        {
+        lstDepartments.Clear();
+        lstDepartments = await be.Read_DepartmentsAsync();
+        author = new Author();
+        _cmd = "addnewauthor";
         StateHasChanged();
+        }
+    private async Task BtnSaveAuthor ()
+        {
+        if ((author.AuthorNameFa.Length == 0) || (author.AuthorNameEn.Length == 0))
+            {
+            Snackbar.Add($"\n\nنام نويسنده جديد را وارد کنيد", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+            return;
+            }
+        if (_departmentid == 0)
+            {
+            Snackbar.Add($"\n\nگروه آموزشي را انتخاب کنيد", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+            return;
+            }
+        author.DepartmentId = _departmentid;
+        if (_cmd == "addnewauthor")
+            {
+            bool result = await be.Create_AuthorAsync(author);
+            if (result)
+                {
+                Snackbar.Add($"\n\nنويسنده جديد ايجاد شد", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+                _cmd = "";
+                }
+            }
+        else if (_cmd == "editauthor")
+            {
+            bool result = await be.Update_AuthorAsync(author);
+            if (result)
+                {
+                Snackbar.Add($"\n\nذخيره شد", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+                _cmd = "";
+                }
+            }
+        lstAuthors.Clear();
+        lstAuthors = await be.Read_AllAuthorsAsync();
+        StateHasChanged();
+        }
+    private async Task BtnEditAuthor ()
+        {
+        if (_authorid < 1)
+            {
+            Snackbar.Add($"\n\nانتخاب نويسنده از ليست", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            return;
+            }
+        else
+            {
+            lstDepartments.Clear();
+            lstDepartments = await be.Read_DepartmentsAsync();
+            author = await be.Read_AuthorByIdAsync(_authorid);
+            _departmentid = author.DepartmentId;
+            _cmd = "editauthor";
+            StateHasChanged();
+            }
         }
     //Exit
     private void BtnCancel ()
         {
         lstSearchedPapers.Clear();
+        _cmd = "";
         appState.SetCmd("");
+        }
+    private void BtnGotoReports ()
+        {
+        if (appState.UserRole == "Admin")
+            {
+            Navman.NavigateTo ("/PgReports");
+            }
         }
     private void BtnExit ()
         {

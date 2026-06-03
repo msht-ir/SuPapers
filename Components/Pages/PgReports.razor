@@ -1,0 +1,190 @@
+﻿@page "/PgReports"
+@inject NavigationManager Navman
+@inject AppState appState
+@inject HttpClient http
+@inject IJSRuntime JSRuntine
+@inject ISnackbar Snackbar
+@inject Services be
+@inject IDialogService DialogService
+
+<div style="background-color:rgb(252,252,252)">
+    @* FOOTER: EXIT *@
+        <div class="modal-header">
+            <MudButton Variant="Variant.Text"
+                   StartIcon="@Icons.Material.Filled.ArrowBack"
+                   Color="Color.Primary"
+                   OnClick="@BtnBackToPapers"
+                   Style="font-family:Tahoma;">
+            بازگشت به لیست مقالات
+            </MudButton>
+            <MudButton Variant="Variant.Text"
+                   Color="Color.Error"
+                   StartIcon="@Icons.Material.Filled.Logout"
+                   OnClick="()=>BtnExit()"
+                   Style="font-family:tahoma;padding-left:40px">
+            خروج از سامانه
+            </MudButton>
+        </div>
+
+        <div class="d-flex gap-3 justify-content-center align-items-center">
+        <img src="/img/logo.png" width="300" style="margin-right:10px;" />
+        </div>
+        <div class="d-flex gap-3 justify-content-center align-items-center">
+        <MudText Typo="Typo.h6" Class="mb-1 fw-bold" Style="font-family:tahoma">معاونت پژوهشي دانشگاه صفاهان</MudText>
+        </div>
+    <hr />
+    <br />
+        <div class="d-flex gap-3 justify-content-center align-items-center m-2">
+        <img src="/img/_gifWait.gif" width="100" style="margin-right:10px;" />
+        <h5>صفحه گزارشات درحال طراحي ... </h5>
+        </div>
+    <br />
+    <br />
+        <div>
+        <hr />
+        <h3>Working Papers:</h3>
+        <hr />
+        @foreach (Paper paper in lstWorkingPapers)
+            {
+            if ((@paper.PaperLang == "Fa") || (@paper.PaperLang == "Ar"))
+                {
+                <div style="direction:rtl;margin-bottom:15px;">
+                    <div>@paper.YearFa - @paper.PaperTitleFa</div>
+                    <div style="font-size:small;color:indianred;margin-right:40px;">@paper.JournalName</div>
+                    <div style="font-size:small;color:royalblue;margin-right:40px;">@paper.Detail</div>
+                </div>
+                }
+            else
+                {
+                <div style="direction:ltr;margin-bottom:15px;">
+                    <div>@paper.YearEn - @paper.PaperTitleEn</div>
+                    <div style="font-size:small;color:indianred;margin-left:40px;">@paper.JournalName</div>
+                    <div style="font-size:small;color:royalblue;margin-left:40px;">@paper.Detail</div>
+                </div>
+                }
+            }
+            <hr />
+            <h3>Approved Papers:</h3>
+            <hr />
+            @foreach (Paper paperx in lstApprovedPapers)
+                {
+                if ((@paperx.PaperLang == "Fa") || (@paperx.PaperLang == "Ar"))
+                    {
+                        <div style="direction:rtl;margin-bottom:15px;">
+                        <div>@paper.YearFa - @paper.PaperTitleFa</div>
+                        <div style="font-size:small;color:indianred;margin-right:40px;">@paperx.JournalName</div>
+                        <div style="font-size:small;color:royalblue;margin-right:40px;">@paperx.Detail</div>
+                        </div>
+                    }
+                else
+                    {
+                        <div style="direction:ltr;margin-bottom:15px;">
+                        <div>@paper.YearEn - @paper.PaperTitleEn</div>
+                        <div style="font-size:small;color:indianred;margin-left:40px;">@paperx.JournalName</div>
+                        <div style="font-size:small;color:royalblue;margin-left:40px;">@paperx.Detail</div>
+                        </div>
+                    }
+                }
+
+            </div>
+        <br />
+        <br />
+        </div>
+
+
+
+
+    @* FOOTER: EXIT *@
+        <div class="modal-footer">
+            <MudButton Variant="Variant.Text"
+                   StartIcon="@Icons.Material.Filled.ArrowBack"
+                   Color="Color.Primary"
+                   OnClick="@BtnBackToPapers"
+                   Style="font-family:Tahoma;">
+            بازگشت به لیست مقالات
+            </MudButton>
+            <MudButton Variant="Variant.Text"
+                   Color="Color.Error"
+                   StartIcon="@Icons.Material.Filled.Logout"
+                   OnClick="()=>BtnExit()"
+                   Style="font-family:tahoma;padding-left:40px">
+            خروج از سامانه
+            </MudButton>
+        </div>
+
+@code {
+    private MudSelect<int> refDepartments;
+    private MudSelect<int> refAuthors;
+    private MudTextField<string> refSearchKeyword;
+    private Author author = new Author();
+    private MudTextField<string> refAuthorFa;
+    private MudTextField<string> refAuthorEn;
+    private MudTextField<string> refAuthorMobile;
+    private MudTextField<string> refAuthorEmail;
+    private MudTextField<string> refUsername;
+    private MudTextField<string> refPassword;
+    List<Author> lstAuthors = new();
+    private string _keyword = "";
+    private string _cmd = "";
+    private int _authorid = 0;
+    private Paper paper = new Paper();
+    private List<Department> lstDepartments = new();
+    private List<Paper> lstWorkingPapers = new List<Paper>();
+    private List<Paper> lstApprovedPapers = new List<Paper>();
+    private List<Paper> lstSearchedPapers = new List<Paper>();
+    private int _departmentid = 0;
+    private bool _firstRender = true;
+
+    //LifeCycleEvents
+    protected override async Task OnInitializedAsync ()
+        {
+        appState.OnChange += StateHasChanged;
+        appState.OnChange += TriggerRender;
+        @if (appState.LoginStatus != "loggedin")
+            {
+            Navman.NavigateTo("/PgLogin");
+            }
+        else
+            {
+            await ReadPapers();
+            }
+        }
+    protected override async Task OnAfterRenderAsync (bool firstRender)
+        {
+        if (_firstRender)
+            {
+            _firstRender = false;
+            }
+        }
+    private void TriggerRender ()
+        {
+        InvokeAsync(StateHasChanged);
+        }
+    public void Dispose ()
+        {
+        appState.OnChange -= TriggerRender;
+        }
+    //Methods
+    private async Task ReadPapers ()
+        {
+        int _authorId = Convert.ToInt32(appState.AuthorId);
+        lstAuthors.Clear();
+        lstAuthors = await be.Read_AllAuthorsAsync();
+        lstApprovedPapers = await be.Read_PapersAsync("approvedPapersByAuthorId", _authorId);
+        lstWorkingPapers = await be.Read_PapersAsync("withAdmin", 1);
+        StateHasChanged();
+        }
+
+    //EXIT
+    private void BtnBackToPapers ()
+        {
+        appState.SetCmd("");
+        Navman.NavigateTo("/pgPapers");
+        }
+    private void BtnExit ()
+        {
+        //Snackbar.Add($"\n\nExiting Admin", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+        appState.SetCmd("");
+        Navman.NavigateTo("/");
+        }
+    }

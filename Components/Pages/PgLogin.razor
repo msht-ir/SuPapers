@@ -17,13 +17,9 @@
 <MudContainer MaxWidth="MaxWidth.ExtraSmall" Class="d-flex flex-column align-center mt-16">
 
     <img src="/img/logo.png" width="320" style="margin-right:10px" />
-    @* لوگو یا آیکون بخش *@
-    @* <MudAvatar Color="Color.Primary" Size="Size.Large" Class="mb-4" Style="height:80px; width:80px;">
-        <MudIcon Icon="@Icons.Material.Filled.School" Size="Size.Large" />
-    </MudAvatar> *@
     <br />
     <MudText Typo="Typo.h6" Class="mb-1 fw-bold" Style="font-family:tahoma">معاونت پژوهشي دانشگاه صفاهان</MudText>
-    <MudText Typo="Typo.body2" Class="mb-8 text-secondary" Style="font-family:tahoma">پنل اختصاصی نویسندگان</MudText>
+    <MudText Typo="Typo.body2" Class="mb-8 text-secondary" Style="font-family:tahoma">سامانه جمع آوري اطلاعات نویسندگان و مقالات</MudText>
     <MudPaper Elevation="2" Class="pa-6" Width="100%" Style="border-radius: 16px;">
         <EditForm Model="author" OnValidSubmit="BtnLogin">
             <DataAnnotationsValidator />
@@ -52,7 +48,7 @@
                 Size="Size.Large"
                 DisableElevation="true"
                 Style="font-family:tahoma;height: 50px; font-weight: 600; border-radius: 8px;">
-                ورود به پنل
+                ورود
             </MudButton>
         </EditForm>
     </MudPaper>

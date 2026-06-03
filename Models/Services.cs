@@ -123,6 +123,31 @@ namespace SuPapers.Models.Services
             await cnn.CloseAsync ();
             return true;
             }
+        public async Task<Author> Read_AuthorByIdAsync (int authorId)
+            {
+            Author _Author = new Author ();
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"SELECT AuthorId, DepartmentId, AuthorNameEn,AuthorNameFa, Mobile, Email 
+                            FROM Authors 
+                            WHERE AuthorId=@authorid";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.Parameters.AddWithValue ("@authorid", authorId);
+            SqlDataReader reader = cmd.ExecuteReader ();
+            while (await reader.ReadAsync ())
+                {
+                _Author.AuthorId = reader.GetInt32 (0);
+                _Author.DepartmentId = reader.GetInt32 (1);
+                _Author.AuthorNameEn = reader.GetString (2);
+                _Author.AuthorNameFa = reader.GetString (3);
+                _Author.Mobile = reader.GetString (4);
+                _Author.Email = reader.GetString (5);
+                _Author.Papers = new List<Paper> ();
+                }
+            await cnn.CloseAsync ();
+            return _Author;
+            }
         public async Task<List<Author>> Read_AllAuthorsAsync ()
             {
             List<Author> lstAuthors = new List<Author> ();
@@ -131,34 +156,6 @@ namespace SuPapers.Models.Services
             using SqlConnection cnn = new (connString);
             await cnn.OpenAsync ();
             SqlCommand cmd = new (sql, cnn);
-            SqlDataReader reader = cmd.ExecuteReader ();
-            while (await reader.ReadAsync ())
-                {
-                lstAuthors.Add (new Author
-                    {
-                    AuthorId = reader.GetInt32 (0),
-                    DepartmentId = reader.GetInt32 (1),
-                    AuthorNameEn = reader.GetString (2),
-                    AuthorNameFa = reader.GetString (3),
-                    Mobile = reader.GetString (4),
-                    Email = reader.GetString (5),
-                    Papers = new List<Paper> ()
-                    });
-                }
-            await cnn.CloseAsync ();
-            return lstAuthors;
-            }
-        public async Task<List<Author>> Read_SimilarAuthorsAsync (string authorx)
-            {
-            List<Author> lstAuthors = new List<Author> ();
-            string? connString = _config.GetConnectionString ("cnni");
-            string sql = @"SELECT AuthorId, DepartmentId, AuthorNameEn,AuthorNameFa,Mobile, Email
-                            FROM Authors 
-                            WHERE AuthorNameEn LIKE @authorx OR AuthorNameFa LIKE @authorx";
-            using SqlConnection cnn = new (connString);
-            await cnn.OpenAsync ();
-            SqlCommand cmd = new (sql, cnn);
-            cmd.Parameters.Add ("@authorx", SqlDbType.NVarChar, 255).Value = authorx + "%";
             SqlDataReader reader = cmd.ExecuteReader ();
             while (await reader.ReadAsync ())
                 {
@@ -201,7 +198,6 @@ namespace SuPapers.Models.Services
             return true;
             }
         #endregion
-
         #region PAPER
         public async Task<int> Create_PaperAsync (Paper paper)
             {
@@ -227,6 +223,49 @@ namespace SuPapers.Models.Services
             int i = (int)await cmd.ExecuteScalarAsync ();
             await cnn.CloseAsync ();
             return i;
+            }
+        public async Task<List<Paper>> Read_PapersByAuthorKeywordAsync (string Keyword)
+            {
+            List<Paper> _lstPapers = new List<Paper> ();
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"SELECT p.PaperId, p.PaperTypeId, p.PaperFieldId, p.PaperLang, p.YearEn, p.YearFa, p.PaperTitleEn, p.PaperTitleFa,
+                            p.JournalName, p.Detail, p.URL, p.PaperNotes, p.PaperTags 
+                            FROM Papers p
+                            INNER JOIN PaperAuthors pa
+                            ON pa.paperId = p.PaperId
+                            WHERE pa.AuthorId IN 
+                                (SELECT AuthorId
+                                    FROM Authors 
+                                    WHERE 
+                                        AuthorNameEn LIKE @keyword 
+                                        OR AuthorNameFa LIKE @keyword
+                                )";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.Parameters.Add ("@keyword", SqlDbType.NVarChar, 255).Value = "%" + Keyword + "%";
+            SqlDataReader reader = cmd.ExecuteReader ();
+            while (await reader.ReadAsync ())
+                {
+                _lstPapers.Add (new Paper
+                    {
+                    PaperId = reader.GetInt32 (0),
+                    PaperTypeId = reader.IsDBNull (1) ? 0 : reader.GetInt32 (1),
+                    PaperFieldId = reader.IsDBNull (2) ? 0 : reader.GetInt32 (2),
+                    PaperLang = reader.IsDBNull (3) ? "" : reader.GetString (3),
+                    YearEn = reader.IsDBNull (4) ? 0 : reader.GetInt32 (4),
+                    YearFa = reader.IsDBNull (5) ? 0 : reader.GetInt32 (5),
+                    PaperTitleEn = reader.IsDBNull (6) ? "" : reader.GetString (6),
+                    PaperTitleFa = reader.IsDBNull (7) ? "" : reader.GetString (7),
+                    JournalName = reader.IsDBNull (8) ? "" : reader.GetString (8),
+                    Detail = reader.IsDBNull (9) ? "" : reader.GetString (9),
+                    URL = reader.IsDBNull (10) ? "" : reader.GetString (10),
+                    PaperNotes = reader.IsDBNull (11) ? "" : reader.GetString (11),
+                    PaperTags = reader.GetInt32 (12)
+                    });
+                }
+            await cnn.CloseAsync ();
+            return _lstPapers;
             }
         public async Task<List<Paper>> Read_PapersAsync (string mode, int authorid)
             {
@@ -470,7 +509,6 @@ namespace SuPapers.Models.Services
             return true;
             }
         #endregion
-
         #region Departments
         public async Task<List<Department>> Read_DepartmentsAsync ()
             {
