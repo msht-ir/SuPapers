@@ -19,6 +19,20 @@ namespace SuPapers.Models.Services
             }
 
         #region ACCOUNT
+        public async Task<bool> Create_LogAsync (Logx logx)
+            {
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"INSERT INTO Logx (LogDateTime, LogString)
+                            VALUES (@logdatetime, @logstring)";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.Parameters.AddWithValue ("@logdatetime", logx.LogDateTime);
+            cmd.Parameters.AddWithValue ("@logstring", logx.LogString);
+            int i= await cmd.ExecuteNonQueryAsync ();
+            await cnn.CloseAsync ();
+            return true;
+            }
         public async Task<Account> LoginAsync (Account account)
             {
             Account _account = new Account ();
@@ -45,6 +59,8 @@ namespace SuPapers.Models.Services
                 _account.AccountTags = reader.GetInt32 (4);
                 }
             await cnn.CloseAsync ();
+            Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"login({_account.AuthorId}, {account.Username})" };
+            bool result = await Create_LogAsync (_logx);
             return _account;
             }
         public async Task<bool> Create_AccountAsync (Account account)
@@ -60,6 +76,8 @@ namespace SuPapers.Models.Services
             cmd.Parameters.AddWithValue ("@password", account.Password);
             int i= await cmd.ExecuteNonQueryAsync ();
             await cnn.CloseAsync ();
+            Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"new account created for({account.AuthorId}, {account.Username})" };
+            bool result = await Create_LogAsync (_logx);
             return true;
             }
         public async Task<Account> Read_AccountAsync (int authorId)
@@ -102,6 +120,8 @@ namespace SuPapers.Models.Services
             cmd.Parameters.AddWithValue ("@authorid", account.AuthorId);
             int i= await cmd.ExecuteNonQueryAsync ();
             await cnn.CloseAsync ();
+            Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"account updated({account.AuthorId}, {account.Username})" };
+            bool result = await Create_LogAsync (_logx);
             return true;
             }
         #endregion
@@ -121,6 +141,8 @@ namespace SuPapers.Models.Services
             cmd.Parameters.AddWithValue ("@email", author.Email);
             int i = await cmd.ExecuteNonQueryAsync ();
             await cnn.CloseAsync ();
+            Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"author created({author.AuthorId}, {author.AuthorNameEn})" };
+            bool result = await Create_LogAsync (_logx);
             return true;
             }
         public async Task<Author> Read_AuthorByIdAsync (int authorId)
@@ -195,6 +217,8 @@ namespace SuPapers.Models.Services
             cmd.Parameters.AddWithValue ("@authorid", author.AuthorId);
             int i = await cmd.ExecuteNonQueryAsync ();
             await cnn.CloseAsync ();
+            Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"author updated({author.AuthorId}, {author.AuthorNameEn})" };
+            bool result = await Create_LogAsync (_logx);
             return true;
             }
         #endregion
@@ -222,6 +246,8 @@ namespace SuPapers.Models.Services
             cmd.Parameters.AddWithValue ("@papertags", paper.PaperTags);
             int i = (int)await cmd.ExecuteScalarAsync ();
             await cnn.CloseAsync ();
+            Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"paper created({paper.PaperId}, {paper.PaperLang})" };
+            bool result = await Create_LogAsync (_logx);
             return i;
             }
         public async Task<List<Paper>> Read_PapersByAuthorKeywordAsync (string Keyword)
@@ -422,6 +448,8 @@ namespace SuPapers.Models.Services
             cmd.Parameters.AddWithValue ("@paperid", paper.PaperId);
             int i = await cmd.ExecuteNonQueryAsync ();
             await cnn.CloseAsync ();
+            Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"paper updated({paper.PaperId}, tags={paper.PaperTags})" };
+            bool result = await Create_LogAsync (_logx);
             return true;
             }
         public async Task<bool> Delete_PaperAsync (int paperId)
@@ -434,6 +462,8 @@ namespace SuPapers.Models.Services
             cmd.Parameters.AddWithValue ("@paperid", paperId);
             int i = await cmd.ExecuteNonQueryAsync ();
             await cnn.CloseAsync ();
+            Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"paper deleted({paperId})" };
+            bool result = await Create_LogAsync (_logx);
             return true;
             }
         #endregion
@@ -451,16 +481,19 @@ namespace SuPapers.Models.Services
             cmd.Parameters.AddWithValue ("@zorder", paperAuthor.ZOrder);
             int i = await cmd.ExecuteNonQueryAsync ();
             await cnn.CloseAsync ();
+            Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"paperAuthor created({paperAuthor.PaperId}, {paperAuthor.AuthorId})" };
+            bool result = await Create_LogAsync (_logx);
             return true;
             }
         public async Task<List<Author>> Read_PaperAuthorsAsync (int paperId)
             {
             List<Author> lstAuthors = new List<Author> ();
             string? connString = _config.GetConnectionString ("cnni");
-            string sql = @"SELECT AuthorId, DepartmentId, AuthorNameEn, AuthorNameFa, Mobile, Email, AuthorTags
-                            FROM Authors
-                            WHERE AuthorId IN (SELECT AuthorId FROM PaperAuthors WHERE PaperId=@paperid)";
-
+            string sql = @"SELECT a.AuthorId, a.DepartmentId, a.AuthorNameEn, a.AuthorNameFa, a.Mobile, a.Email, a.AuthorTags, pa.ZOrder
+                            FROM Authors a
+                            INNER JOIN PaperAuthors pa ON a.AuthorId = pa.AuthorId
+                            WHERE PaperId=@paperid
+                            ORDER BY pa.ZOrder";
             using SqlConnection cnn = new (connString);
             await cnn.OpenAsync ();
             SqlCommand cmd = new (sql, cnn);
@@ -476,12 +509,29 @@ namespace SuPapers.Models.Services
                     AuthorNameFa = reader.GetString (3),
                     Mobile = reader.GetString (4),
                     Email = reader.GetString (5),
+                    AuthorTags = reader.GetInt32 (6),
+                    ZOrder = reader.GetInt32 (7),
                     Papers = new List<Paper> ()
                     });
                 }
             await cnn.CloseAsync ();
             return lstAuthors;
-
+            }
+        public async Task<bool> Update_PaperAuthorAsync (PaperAuthor paperAuthor)
+            {
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"UPDATE PaperAuthors
+                            SET ZOrder=@zorder
+                            WHERE PaperId=@paperid AND AuthorId=@authorid";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.Parameters.AddWithValue ("@zorder", paperAuthor.ZOrder);
+            cmd.Parameters.AddWithValue ("@paperid", paperAuthor.PaperId);
+            cmd.Parameters.AddWithValue ("@authorid", paperAuthor.AuthorId);
+            int i = await cmd.ExecuteNonQueryAsync ();
+            await cnn.CloseAsync ();
+            return true;
             }
         public async Task<bool> Delete_PaperAuthorAsync (int paperAuthorId)
             {
@@ -493,6 +543,8 @@ namespace SuPapers.Models.Services
             cmd.Parameters.AddWithValue ("@paperauthorid", paperAuthorId);
             int i = await cmd.ExecuteNonQueryAsync ();
             await cnn.CloseAsync ();
+            Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"paperAuthor deleted({paperAuthorId})" };
+            bool result = await Create_LogAsync (_logx);
             return true;
             }
         public async Task<bool> Delete_PaperAuthorByIdsAsync (PaperAuthor paperAuthor)
@@ -506,6 +558,8 @@ namespace SuPapers.Models.Services
             cmd.Parameters.AddWithValue ("@authorid", paperAuthor.AuthorId);
             int i = await cmd.ExecuteNonQueryAsync ();
             await cnn.CloseAsync ();
+            Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"paperAuthor deleted({paperAuthor.PaperId}, {paperAuthor.AuthorId})" };
+            bool result = await Create_LogAsync (_logx);
             return true;
             }
         #endregion

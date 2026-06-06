@@ -151,6 +151,10 @@
         }
     protected override async Task OnAfterRenderAsync (bool firstRender)
         {
+        @if (appState.LoginStatus != "loggedin")
+            {
+            Navman.NavigateTo("/PgLogin");
+            }
         if (_firstRender)
             {
             _firstRender = false;

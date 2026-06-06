@@ -140,9 +140,9 @@
                                StartIcon="@Icons.Material.Filled.List"
                                OnClick="@(() => BtnEditAuthor())"
                                Style="font-family:tahoma;font-size:small;margin-left:26px;">
-                        ويرايش نويسنده
+                        ويرايش
                         </MudButton>
-                    <MudAutocomplete T="int"
+                        <MudAutocomplete T="int"
                                      Label=""
                                      @bind-Value="_authorid"
                                      SearchFunc="@SearchAuthors"
@@ -150,10 +150,15 @@
                                      Variant="Variant.Outlined"
                                      Margin="Margin.Dense"
                                      OnAdornmentClick="BtnSearchPaperByAuthorId"
-                                     style="font-family:tahoma;text-align:right;font-size:small;color:royalblue;width:500px;font-size:small;"
+                                     style="font-family:tahoma;text-align:right;font-size:small;color:royalblue;"
                                      Adornment="Adornment.Start"
-                                     AdornmentIcon="@Icons.Material.Filled.Search" />
-
+                                     AdornmentIcon="@Icons.Material.Filled.Search">
+                            <ItemTemplate Context="authorId">
+                                <span style="font-family:tahoma; font-size:small; text-align:right; display:block;">
+                                @GetAuthorName(authorId)
+                                </span>
+                            </ItemTemplate>
+                        </MudAutocomplete>
                     </div>
                     <div class="d-flex align-content-center align-items-center">
                     <h6 style="direction:rtl;text-align:right; margin-left:25px;">جستجوي نويسندگان</h6>
@@ -167,7 +172,7 @@
                                   Adornment="Adornment.End"
                                   AdornmentIcon="@Icons.Material.Filled.Search"
                                   OnAdornmentClick="BtnSearchPaperByAuthorKeyword"
-                                  Style="font-family:tahoma;direction:ltr;max-width:500px;"
+                                  Style="font-family:tahoma;direction:ltr;"
                                   Class="my-textfield" />
                     </div>
                 }
@@ -430,6 +435,10 @@
         }
     protected override async Task OnAfterRenderAsync (bool firstRender)
         {
+        @if (appState.LoginStatus != "loggedin")
+            {
+            Navman.NavigateTo("/PgLogin");
+            }
         if (_firstRender)
             {
             _firstRender = false;
@@ -706,7 +715,7 @@
         {
         if (appState.UserRole == "Admin")
             {
-            Navman.NavigateTo ("/PgReports");
+            Navman.NavigateTo("/PgReports");
             }
         }
     private void BtnExit ()

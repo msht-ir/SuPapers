@@ -88,7 +88,7 @@
                             @* PAPER FIELDS *@
                                 <MudSelect T="int" @ref="refPaperFields" Label="" Value="_paperfieldid" ValueChanged="OnPaperFieldChanged"
                                        Class="my-select" Variant="Variant.Outlined" Margin="Margin.Dense"
-                                       Style="width: 250px; color:royalblue; font-size:small; text-align:right">
+                                       Style="color:royalblue; font-size:small; text-align:right">
                                 <MudSelectItem Value="0"><span style="text-align:right;">Select</span></MudSelectItem>
                                 @foreach (var paperfield in lstPaperFields)
                                     {
@@ -97,11 +97,13 @@
                                         </MudSelectItem>
                                     }
                                 </MudSelect>
+                            </MudStack>
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3" Justify="Justify.FlexStart" Style="direction:rtl">
                             <h6 style="direction:rtl; text-align:right; margin: 0; white-space: nowrap;">نوع مقاله</h6>
                             @* PAPER TYPES *@
                                 <MudSelect T="int" @ref="refPaperTypes" Label="" Value="_papertypeid" ValueChanged="OnPaperTypeChanged"
                                        Class="my-select" Variant="Variant.Outlined" Margin="Margin.Dense"
-                                       Style="width: 250px; color:royalblue; font-size:small; text-align:right">
+                                       Style="color:royalblue; font-size:small; text-align:right">
                                 <MudSelectItem Value="0"><span style="text-align:right;">Select</span></MudSelectItem>
                                 @foreach (var papertype in lstPaperTypes)
                                     {
@@ -110,7 +112,6 @@
                                         </MudSelectItem>
                                     }
                                 </MudSelect>
-
                             </MudStack>
                         <hr style="color:red" />
                         <h6 style="direction:rtl;text-align:right;">يادداشت</h6>
@@ -142,6 +143,7 @@
                 <div>
                 <br />
                 <br />
+                @* 1- ADD NEW AUTHOR *@
                 @if (_cmd == "addnewauthor")
                     {
                     <h5>ايجاد نويسنده جديد</h5>
@@ -151,7 +153,7 @@
                                     <MudCardContent Style="background-color: rgba(250,250,250);padding:40px;">
                                         <div class="mb-2" style="text-align:right; margin-right:30px; margin-left:30px;">
                                         @* DEPARTMENT *@
-                                            <MudSelect T="int" @ref="refDepartments" Label="" Value="_departmentid" ValueChanged="OnDepartmentChanged" Class="w-auto my-select" Variant="Variant.Outlined" Margin="Margin.Dense" Style="text-align:right;color:royalblue;width:140px;font-size:small;min-width:320px;">
+                                            <MudSelect T="int" @ref="refDepartments" Label="" Value="_departmentid" ValueChanged="OnDepartmentChanged" Class="w-auto my-select" Variant="Variant.Outlined" Margin="Margin.Dense" Style="text-align:right;color:royalblue;width:140px;font-size:small;">
                                             <MudSelectItem Value="0"><span style="text-align:right;">گروه آموزشي</span></MudSelectItem>
                                             @foreach (var department in lstDepartments)
                                                 {
@@ -216,75 +218,91 @@
                             </MudCard>
                         </MudContainer>
                     }
+                @* 2- ADD NEW PAPER-AUTHOR *@
                 else if (_cmd == "addnewpaperauthor")
                     {
                     <h5>افزودن نويسنده به مقاله</h5>
-                    @* NEW AUTHOR *@
+
                         <MudContainer Class="mt-2 px-0">
-                            <MudCard Class="mx-0" elevation="2">
-                                <div>
-                                    <MudCardContent Style="background-color: rgba(250,250,250);padding:40px;">
-                                        <div class="mb-2 d-flex gap-1" style="text-align:right; margin-right:30px; margin-left:30px;">
-                                        @* ZOrder *@
+                            <MudCard Elevation="2">
+                                <MudCardContent Style="background-color: #f9f9f9; padding: 20px;">
+                                    <MudGrid>
+                                        <MudItem xs="12" sm="3">
                                         <MudNumericField T="int"
-                                                         @ref="refZorder"
                                                          @bind-Value="_zOrder"
-                                                         Label=""
+                                                         Label="Z-Order"
                                                          Variant="Variant.Outlined"
-                                                         Margin="Margin.Dense" Autocomplete="off"
+                                                         Margin="Margin.Dense"
                                                          Adornment="Adornment.End"
                                                          AdornmentIcon="@Icons.Material.Filled.List"
-                                                         Class="my-textfield"
-                                                         style="max-width:120px;"
+                                                         FullWidth="true"
                                                          Min="1" />
-                                        @* SELECT *@
-                                            <MudSelect T="int" @ref="refAuthors" Label="Author" Value="_authorid" ValueChanged="OnAuthorChanged" Class="w-auto my-select" Variant="Variant.Outlined" Margin="Margin.Dense" Style="color:royalblue;width:140px;font-size:small;min-width:320px;">
-                                            <MudSelectItem Value="0">Select</MudSelectItem>
-                                            @foreach (var author in lstAuthors)
-                                                {
-                                                <MudSelectItem Style="text-align:right;" Value="@author.AuthorId"><span style="font-family:tahoma;text-align:right;font-size:small;">@author.AuthorNameEn - @author.AuthorNameFa</span></MudSelectItem>
-                                                }
-                                            </MudSelect>
+                                        </MudItem>
+                                        <MudItem xs="12" sm="9">
+                                            <MudAutocomplete T="int"
+                                                         Label=""
+                                                         @bind-Value="_authorid"
+                                                         SearchFunc="@SearchAuthors"
+                                                         ToStringFunc="@(authorId => GetAuthorName(authorId))"
+                                                         Variant="Variant.Outlined"
+                                                         Margin="Margin.Dense"
+                                                         style="font-family:tahoma;text-align:right;font-size:small;color:royalblue;font-size:small;"
+                                                         Adornment="Adornment.Start"
+                                                         AdornmentIcon="@Icons.Material.Filled.Search">
+                                                <ItemTemplate Context="authorId">
+                                                    <span style="font-family:tahoma; font-size:small; text-align:right; display:block;">
+                                                    @GetAuthorName(authorId)
+                                                    </span>
+                                                </ItemTemplate>
+                                            </MudAutocomplete>
+                                        </MudItem>
+                                        <div class="d-flex justify-center w-100 mt-4">
+                                            <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="3">
+                                                <MudButton Variant="Variant.Outlined"
+                                                       Color="Color.Info"
+                                                       Size="Size.Small"
+                                                       StartIcon="@Icons.Material.Filled.Add"
+                                                       Style="font-family:Tahoma"
+                                                       OnClick="BtnAddNewAuthor">
+                                                نویسنده جدید
+                                                </MudButton>
+                                                <MudButton Variant="Variant.Outlined"
+                                                       Color="Color.Error"
+                                                       Size="Size.Small"
+                                                       StartIcon="@Icons.Material.Filled.Cancel"
+                                                       Style="font-family:Tahoma"
+                                                       OnClick="BtnCancel">
+                                                انصراف
+                                                </MudButton>
+                                                <MudButton Variant="Variant.Filled"
+                                                       Color="Color.Primary"
+                                                       Size="Size.Small"
+                                                       StartIcon="@Icons.Material.Filled.Save"
+                                                       Style="font-family:Tahoma"
+                                                       OnClick="BtnCreateNewPaperAuthor">
+                                                افزوده شود
+                                                </MudButton>
+                                            </MudStack>
                                         </div>
-                                    <br />
-                                        <MudButton Variant="Variant.Outlined"
-                                               Color="Color.Info"
-                                               Size="Size.Small"
-                                               StartIcon="@Icons.Material.Filled.Add"
-                                               OnClick="@(() => BtnAddNewAuthor())"
-                                               Style="font-family:tahoma;margin:15px;">
-                                        نويسنده در فهرست نيست
-                                        </MudButton>
-                                        <MudButton Variant="Variant.Outlined"
-                                               Color="Color.Secondary"
-                                               Size="Size.Small"
-                                               StartIcon="@Icons.Material.Filled.Cancel"
-                                               OnClick="@(() => BtnCancel())"
-                                               Style="font-family:tahoma;margin:15px;">
-                                        انصراف
-                                        </MudButton>
-                                        <MudButton Variant="Variant.Outlined"
-                                               Color="Color.Primary"
-                                               Size="Size.Small"
-                                               StartIcon="@Icons.Material.Filled.Save"
-                                               OnClick="@(() => BtnCreateNewPaperAuthor())"
-                                               Style="font-family:tahoma;margin:15px;">
-                                        افزوده شود
-                                        </MudButton>
-                                    </MudCardContent>
-                                </div>
+                                    </MudGrid>
+                                </MudCardContent>
                             </MudCard>
                         </MudContainer>
                     }
+                @* 3- LIST OF PAPER-AUTHORS *@
                 else
                     {
                     <h5>نويسندگان مقاله</h5>
+                    <hr style="color:darkred" />
                     @* ICON ADD-NEW *@
-                        <div style="text-align:center;margin:10px;">
-                            <button class="btn btn-link" Title="افزودن نويسنده جديد به مقاله" @onclick="() => BtnAddNewPaperAuthor()">
-                            <img class="pulse-animation" src="/img/icoAddNew.png" width="24" />
-                            </button>
-                        </div>
+                        <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               Size="Size.Small"
+                               StartIcon="@Icons.Material.Filled.Save"
+                               Style="font-family:Tahoma"
+                               OnClick="BtnAddNewPaperAuthor">
+                        افزودن نويسنده به مقاله
+                        </MudButton>
                     }
                 <hr style="color:darkred" />
                 <br />
@@ -297,28 +315,36 @@
                         <HeaderContent>
                         <MudTh>نام نویسنده (فا)</MudTh>
                         <MudTh>Author Name (En)</MudTh>
+                        <MudTh>ترتيب</MudTh>
                         <MudTh>عملیات</MudTh>
                         </HeaderContent>
                         <RowTemplate Context="author">
                         <MudTd DataLabel="نویسنده">@author.AuthorNameFa</MudTd>
                         <MudTd DataLabel="Author">@author.AuthorNameEn</MudTd>
-
-                        <!-- Keep this cell ALWAYS, but change content based on state -->
+                        <MudTd DataLabel="ZOrder">@author.ZOrder</MudTd>
+                        @* change content of this column based on state *@
                             <MudTd DataLabel="عملیات">
                             @if (_cmd == "authoraccount" && author.AuthorId == appState.AuthorId)
                                 {
-                                <!-- EDIT MODE: Render the inputs here -->
-                                    <div class="d-flex flex-column gap-2">
+                                    <div class="d-flex flex-column gap-1">
                                     <MudTextField @ref="refUsername" @bind-Value="account.Username" Label="Username" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family: 'Segoe UI';direction:ltr;font-size:small;" />
                                     <MudTextField @ref="refPassword" @bind-Value="account.Password" Label="Password" Variant="Variant.Outlined" Margin="Margin.Dense" Autocomplete="off" Class="my-textfield" Style="font-family: 'Segoe UI';direction:ltr;font-size:small;" />
-                                        <div class="d-flex">
-                                            <MudButton Color="Color.Primary"
+                                        <div class="d-flex gap-2">
+                                            <MudButton Variant="Variant.Outlined"
+                                                   Color="Color.Primary"
+                                                   Size="Size.Small"
+                                                   StartIcon="@Icons.Material.Filled.Save"
+                                                   style="font-family:tahoma;text-align:right;font-size:small;"
                                                    OnClick="@(() => BtSaveAuthorAccount(author))">
                                                 <span style="font-family:Tahoma;">
                                                 ذخیره
                                                 </span>
                                             </MudButton>
-                                            <MudButton Color="Color.Secondary"
+                                            <MudButton Variant="Variant.Outlined"
+                                                   Color="Color.Secondary"
+                                                   Size="Size.Small"
+                                                   StartIcon="@Icons.Material.Filled.Cancel"
+                                                   style="font-family:tahoma;text-align:right;font-size:small;"
                                                    OnClick="@(() => BtnCancel())">
                                                 <span style="font-family:Tahoma;">
                                                 انصراف
@@ -329,29 +355,50 @@
                                 }
                             else
                                 {
-                                <!-- VIEW MODE: Render the buttons here -->
                                 @if (appState.UserRole == "Admin")
                                     {
                                         <MudButton Variant="Variant.Outlined"
                                                Color="Color.Primary"
                                                Size="Size.Small"
-                                               Style="font-family:Tahoma;margin-left:20px;"
+                                               Style="font-family:Tahoma;margin-left:10px;"
                                                OnClick="@(() => BtnAuthorAccount(author))">
                                         اکانت
                                         </MudButton>
                                     }
+                                @if ((_cmd == "editzorder") && (author.AuthorId == Convert.ToInt32(appState.AuthorId)))
+                                    {
+                                    <MudNumericField @bind-Value="_zOrder"
+                                                     Label=""
+                                                     Variant="Variant.Text"
+                                                     Immediate="true"
+                                                     Adornment="Adornment.End"
+                                                     AdornmentIcon="@Icons.Material.Filled.Save"
+                                                     OnAdornmentClick="@(()=>BtnUpdatePaperAuthorZOrder(author))"
+                                                     Style="padding-right:60px;text-align:left;width:150px;"
+                                                     Min="1"
+                                                     Max="6" />
+                                    }
+                                else
+                                    {
                                     <MudButton Variant="Variant.Outlined"
-                                           Color="Color.Secondary"
-                                           Size="Size.Small"
-                                           Style="font-family:Tahoma;margin-left:20px;"
-                                           OnClick="@(() => BtnDeletePaperAuthor(author))">
+                                            Color="Color.Primary"
+                                            Size="Size.Small"
+                                            Style="font-family:Tahoma;margin-left:10px;"
+                                            OnClick="@(() => BtnEditPaperAuthorZOrder(author))">
+                                    ويرايش
+                                    </MudButton>
+                                    <MudButton Variant="Variant.Outlined"
+                                            Color="Color.Secondary"
+                                            Size="Size.Small"
+                                            Style="font-family:Tahoma;margin-left:10px;"
+                                            OnClick="@(() => BtnDeletePaperAuthor(author))">
                                     حذف
                                     </MudButton>
+                                    }
                                 }
                             </MudTd>
                         </RowTemplate>
                     </MudTable>
-
                 </div>
             </EditForm>
         <br />
@@ -421,6 +468,10 @@
         }
     protected override async Task OnAfterRenderAsync (bool firstRender)
         {
+        @if (appState.LoginStatus != "loggedin")
+            {
+            Navman.NavigateTo("/PgLogin");
+            }
         if (_firstRender)
             {
             _firstRender = false;
@@ -452,22 +503,22 @@
                 "Ar" => 5,
                 _ => 0
                 };
-        //Get Lists
+        //Get Authors
         lstAuthors.Clear();
         lstAuthors = await be.Read_AllAuthorsAsync();
-
+        //Get PaperAuthors
         lstAuthorsOfThisPaper.Clear();
         lstAuthorsOfThisPaper = await be.Read_PaperAuthorsAsync(paper.PaperId);
-
+        //Get Departments
         lstDepartments.Clear();
         lstDepartments = await be.Read_DepartmentsAsync();
-
+        //Get PaperTypes
         lstPaperTypes.Clear();
         lstPaperTypes = await be.Read_PaperTypesAsync();
-
+        //Get PaperFields
         lstPaperFields.Clear();
         lstPaperFields = await be.Read_PaperFieldsAsync();
-
+        //Set Ids
         _paperfieldid = string.IsNullOrEmpty(paper.PaperFieldId.ToString()) ? 0 : paper.PaperFieldId;
         _papertypeid = paper.PaperTypeId;
 
@@ -513,6 +564,7 @@
         PaperAuthor paperAuthor = new PaperAuthor()
             {
             PaperAuthorId = 1,
+            ZOrder = _zOrder,
             PaperId = paper.PaperId,
             AuthorId = _authorid
             };
@@ -568,6 +620,7 @@
         }
     public async Task BtnDeletePaperAuthor (Author author)
         {
+        _cmd = "";
         if (lstAuthorsOfThisPaper.Count == 1)
             {
             Snackbar.Add($"\n\nتنها آتور را حذف نکنيد", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
@@ -599,6 +652,49 @@
                 StateHasChanged();
                 }
             }
+        }
+    public async Task BtnEditPaperAuthorZOrder (Author author)
+        {
+        _zOrder = author.ZOrder;
+        _cmd = "editzorder";
+        appState.SetAuthorId(author.AuthorId);
+        }
+    public async Task BtnUpdatePaperAuthorZOrder (Author author)
+        {
+        PaperAuthor paperAuthor = new PaperAuthor()
+            {
+            PaperAuthorId = 1, //to prevent error
+            PaperId = paper.PaperId,
+            AuthorId = author.AuthorId,
+            ZOrder = _zOrder
+            };
+        bool result = await be.Update_PaperAuthorAsync(paperAuthor);
+        if (result)
+            {
+            Snackbar.Add($"\n\nثبت شد", Severity.Success);
+            lstAuthorsOfThisPaper.Clear();
+            lstAuthorsOfThisPaper = await be.Read_PaperAuthorsAsync(paper.PaperId);
+            _cmd = "";
+            StateHasChanged();
+            }
+        }
+    //
+    private async Task<IEnumerable<int>> SearchAuthors (string value, CancellationToken ct)
+        {
+        // If nothing is typed, return all authors or a subset
+        if (string.IsNullOrEmpty(value))
+            return lstAuthors.Select(x => x.AuthorId);
+
+        // Filter the list
+        return lstAuthors
+            .Where(x => x.AuthorNameEn.Contains(value, StringComparison.InvariantCultureIgnoreCase) ||
+                        x.AuthorNameFa.Contains(value))
+            .Select(x => x.AuthorId);
+        }
+    private string GetAuthorName (int id)
+        {
+        var author = lstAuthors.FirstOrDefault(a => a.AuthorId == id);
+        return author != null ? $"{author.AuthorNameEn} - {author.AuthorNameFa}" : "";
         }
     //Author
     private void BtnAddNewAuthor ()

@@ -2,6 +2,13 @@
 
 namespace SuPapers.Models
     {
+    public class Logx
+        {
+        public int AccAuthorId { get; set; } = 0;
+        public DateTime LogDateTime { get; set; } = new DateTime ();
+        public string LogString { get; set; }="";
+        }
+
     public class Account 
         {
         public int AccountId { get; set; } = 0;
@@ -36,6 +43,7 @@ namespace SuPapers.Models
         public string Mobile { get; set; } = "";
         public string Email { get; set; } = "";
         public int AuthorTags { get; set; } = 0;
+        public int ZOrder { get; set; } = 1;
         public List<Paper> Papers { get; set; } = new List<Paper> ();
         }
     public class PaperAuthor

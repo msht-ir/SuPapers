@@ -1,6 +1,25 @@
-SuPapers
-  usr msht_SupapersDefaultUser
-  pwd SupapersPwd_siliconpower#2733@1975
+SuPapers - msht
+   usr msht_SupapersDefaultUser
+   pwd SupapersPwd_siliconpower#2733@1975
+
+SuPapers - Sefahan Univ
+  Windows Server 2019
+    IP : 185.186.242.236:3389
+    usr: administrator
+    pdw: AdminResearch@3831
+
+  SQLServer (SQLExpress) :
+    pwd _MajidShTehrani@1975
+
+  Windows Admin Center:
+    usr: Administrator
+    pdw: AdminResearch@3831
+
+----------------------------------
+Logx
+ AccountId
+ LogDateTime
+ LogString
 
 
 Accounts
@@ -76,8 +95,30 @@ Read_Papers()
   withAdminByAuthorId
   withAdminByPaperType
   withAdminByPaperField
-  approvedPapers
+  approvedPapersByAuthorId
   approvedPapersByPaperType
   approvedPapersByPaperField
+
+
+
+
+
+
+
+
+
+paper.PaperTitleFa
+paper.PaperTitleEn
+paper.YearEn
+paper.YearFa
+paper.JournalName
+paper.Detail
+paper.URL
+_paperfieldid
+_papertypeid
+paper.PaperNotes
+
+
+
 
 
