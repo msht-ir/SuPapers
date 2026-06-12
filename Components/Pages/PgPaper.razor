@@ -19,7 +19,7 @@
             بازگشت به لیست مقالات
             </MudButton>
         </div>
-    <MudText Typo="Typo.h6" Class="mb-4" Style="text-align:center;font-family:tahoma;"> @appState.UserRole : @appState.Username</MudText>
+    <MudText Typo="Typo.h6" Class="mb-4" Style="text-align:center;font-family:tahoma;font-size:small;"> @appState.Username (@appState.UserRole.ToLower()) </MudText>
     <hr />
     <div style="text-align:center;direction:rtl;"><h5>ويرايش مقاله</h5></div>
         <div style="max-width:800px; margin:0 auto;">
@@ -49,7 +49,7 @@
                                     </td>
                                     <td>
                                     <MudTextField @ref="refPaperFa"
-                                                  @bind-Value="paper.JournalName"
+                                                  @bind-Value="paper.Publisher"
                                                   Label=""
                                                   Variant="Variant.Outlined"
                                                   Margin="Margin.Dense"
@@ -75,7 +75,7 @@
                                 </tr>
                             </table>
                         <MudTextField @ref="refUrl"
-                                      @bind-Value="paper.URL"
+                                      @bind-Value="paper.URLx"
                                       Label="URL (web page)"
                                       Variant="Variant.Outlined"
                                       Margin="Margin.Dense"
@@ -355,16 +355,6 @@
                                 }
                             else
                                 {
-                                @if (appState.UserRole == "Admin")
-                                    {
-                                        <MudButton Variant="Variant.Outlined"
-                                               Color="Color.Primary"
-                                               Size="Size.Small"
-                                               Style="font-family:Tahoma;margin-left:10px;"
-                                               OnClick="@(() => BtnAuthorAccount(author))">
-                                        اکانت
-                                        </MudButton>
-                                    }
                                 @if ((_cmd == "editzorder") && (author.AuthorId == Convert.ToInt32(appState.AuthorId)))
                                     {
                                     <MudNumericField @bind-Value="_zOrder"
@@ -387,6 +377,16 @@
                                             OnClick="@(() => BtnEditPaperAuthorZOrder(author))">
                                     ويرايش
                                     </MudButton>
+                                    @if (appState.UserRole == "Admin")
+                                        {
+                                            <MudButton Variant="Variant.Outlined"
+                                                   Color="Color.Primary"
+                                                   Size="Size.Small"
+                                                   Style="font-family:Tahoma;margin-left:10px;"
+                                                   OnClick="@(() => BtnAuthorAccount(author))">
+                                            اکانت
+                                            </MudButton>
+                                        }
                                     <MudButton Variant="Variant.Outlined"
                                             Color="Color.Secondary"
                                             Size="Size.Small"
@@ -505,7 +505,7 @@
                 };
         //Get Authors
         lstAuthors.Clear();
-        lstAuthors = await be.Read_AllAuthorsAsync();
+        lstAuthors = await be.Read_AuthorsAsync();
         //Get PaperAuthors
         lstAuthorsOfThisPaper.Clear();
         lstAuthorsOfThisPaper = await be.Read_PaperAuthorsAsync(paper.PaperId);
@@ -722,7 +722,7 @@
             _cmd = "addnewpaperauthor";
             }
         lstAuthors.Clear();
-        lstAuthors = await be.Read_AllAuthorsAsync();
+        lstAuthors = await be.Read_AuthorsAsync();
         StateHasChanged();
         }
     public async Task BtnSubmitPaper ()

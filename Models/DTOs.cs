@@ -2,20 +2,63 @@
 
 namespace SuPapers.Models
     {
-    public class Logx
-        {
-        public int AccAuthorId { get; set; } = 0;
-        public DateTime LogDateTime { get; set; } = new DateTime ();
-        public string LogString { get; set; }="";
-        }
-
     public class Account 
         {
         public int AccountId { get; set; } = 0;
         public int AuthorId { get; set; } = 0;
         public string Username { get; set; } = "";
         public string Password { get; set; } = "";
+        public int AccountTags { get; set; } = 0; //1:Active 2:Admin
+        }
+    public class Author
+        {
+        public int AuthorId { get; set; } = 0;
+        public int DepartmentId { get; set; } = 0;
+        public string AuthorNameEn { get; set; } = "";
+        public string AuthorNameFa { get; set; } = "";
+        public int NationalId { get; set; } = 0;
+        public string Mobile { get; set; } = "";
+        public string Email { get; set; } = "";
+        public int AuthorTags { get; set; } = 0;
         public int AccountTags { get; set; } = 0;
+        public int ZOrder { get; set; } = 0;
+        public List<Paper> Papers { get; set; } = new List<Paper> ();
+        }
+    public class Country
+        {
+        public int CountryId { get; set; } = 0;
+        public string CountryEn { get; set; } = "";
+        }
+    public class Department
+        {
+        public int DepartmentId {get; set;}
+        public string DepartmentFa { get; set; } = "";
+        }
+    public class Journal
+        {
+        public int JournalId {get; set;}
+        public string JournalEn { get; set; } = "";
+        public string JournalFa { get; set; } = "";
+        }
+    public class Logx
+        {
+        public DateTime LogDateTime { get; set; } = new DateTime ();
+        public string LogString { get; set; }="";
+        }
+    public class PaperAuthor
+        {
+        public int PaperAuthorId { get; set; } = 0;
+        public int PaperId { get; set; } = 0;
+        public int AuthorId { get; set; } = 0;
+        public int ZOrder { get; set; } = 1;
+        public int PercentShare { get; set; } = 100;
+        public int PaperAuthorTags { get; set; } = 0; //1:student? 2:affiliated? 4:corresponding? 8:recordCreator?
+        }
+    public class PaperField
+        {
+        public int PaperFieldId { get; set; } = 0;
+        public string PaperFieldEn { get; set; } = "";
+        public string PaperFieldFa { get; set; } = "";
         }
     public class Paper
         {
@@ -27,57 +70,19 @@ namespace SuPapers.Models
         public int YearFa { get; set; } = 0;
         public string PaperTitleEn { get; set; } = "";
         public string PaperTitleFa { get; set; } = "";
-        public string JournalName { get; set; } = "";
+        public string Publisher { get; set; } = "";
         public string Detail { get; set; } = "";
-        public string URL { get; set; } = "";
+        public string DOI { get; set; } = "";
+        public string URLx { get; set; } = "";
         public string PaperNotes { get; set; } = "";
-        public int PaperTags { get; set; } = 0;
-        public List<Author> Authors { get; set; } = new List<Author> ();
-        }
-    public class Author
-        {
-        public int AuthorId { get; set; } = 0;
-        public int DepartmentId { get; set; } = 0;
-        public string AuthorNameEn { get; set; } = "";
-        public string AuthorNameFa { get; set; } = "";
-        public string Mobile { get; set; } = "";
-        public string Email { get; set; } = "";
-        public int AuthorTags { get; set; } = 0;
-        public int ZOrder { get; set; } = 1;
-        public List<Paper> Papers { get; set; } = new List<Paper> ();
-        }
-    public class PaperAuthor
-        {        
-        public int PaperAuthorId { get; set;}
-        public int PaperId { get; set;}
-        public int AuthorId { get; set;}
-        public int ZOrder { get; set;}
-        }
-    public class Department
-        {
-        public int DepartmentId {get; set;}
-        public string DepartmentFa { get; set; } = "";
+        public string FirstAuthorName { get; set; } = "";
+        public int PaperTags { get; set; } = 0; // 0:approved? 1:with Author?  
+        public List<Author> Authors { get; set; } = new List<Author> (); //put first author in it (when selecting all papers), and put every co-author in it (when selecting one paper)
         }
     public class PaperType
-        {        
-        public int PaperTypeId { get; set;}
+        {
+        public int PaperTypeId { get; set; } = 0;
         public string PaperTypeFa { get; set; } = "";
-        }
-    public class PaperField
-        {
-        public int PaperFieldId {get; set;}
-        public string PaperFieldEn { get; set; } = "";
-        public string PaperFieldFa { get; set; } = "";
-        }
-    public class Journal
-        {
-        public int JournalId {get; set;}
-        public string JournalEn { get; set; } = "";
-        public string JournalFa { get; set; } = "";
-        }
-    public class Country
-        {
-        public int CountryId {get; set;}
-        public string CountryEn { get; set; } = "";
+        public int PaperTypeCat { get; set; } = 0;
         }
     }

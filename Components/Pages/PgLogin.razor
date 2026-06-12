@@ -9,58 +9,54 @@
 @implements IDisposable
 @inject ISnackbar Snackbar
 
-
 <PageTitle>Examiner Home</PageTitle>
-
-<PageTitle>Examiner Home</PageTitle>
-
 <MudContainer MaxWidth="MaxWidth.ExtraSmall" Class="d-flex flex-column align-center mt-16">
-
     <img src="/img/logo.png" width="320" style="margin-right:10px" />
     <br />
-    <MudText Typo="Typo.h6" Class="mb-1 fw-bold" Style="font-family:tahoma">معاونت پژوهشي دانشگاه صفاهان</MudText>
+    <MudText Typo="Typo.h6" Class="mb-1 fw-bold" Style="font-family:tahoma">موسسه آموزش عالي صفاهان</MudText>
+    <MudText Typo="Typo.body1" Class="mb-1 fw-bold" Style="font-family:tahoma">معاونت پژوهشي</MudText>
     <MudText Typo="Typo.body2" Class="mb-8 text-secondary" Style="font-family:tahoma">سامانه جمع آوري اطلاعات نویسندگان و مقالات</MudText>
-    <MudPaper Elevation="2" Class="pa-6" Width="100%" Style="border-radius: 16px;">
-        <EditForm Model="author" OnValidSubmit="BtnLogin">
+        <MudPaper Elevation="2" Class="pa-6" Width="100%" Style="border-radius: 16px;">
+            <EditForm Model="author" OnValidSubmit="BtnLogin">
             <DataAnnotationsValidator />
             <MudTextField @bind-Value="account.Username"
-                Label="نام کاربری"
-                Variant="Variant.Filled"
-                Margin="Margin.Normal"
-                Adornment="Adornment.End"
-                AdornmentIcon="@Icons.Material.Filled.PersonOutline"
-                Class="mb-3" />
+                          Label="نام کاربری"
+                          Variant="Variant.Filled"
+                          Margin="Margin.Normal"
+                          Adornment="Adornment.End"
+                          AdornmentIcon="@Icons.Material.Filled.PersonOutline"
+                          Class="mb-3" />
 
             <MudTextField @bind-Value="account.Password"
-                Label="رمز عبور"
-                Variant="Variant.Filled"
-                Margin="Margin.Normal"
-                InputType="_passwordInput"
-                Adornment="Adornment.End"
-                AdornmentIcon="@_passwordIcon"
-                OnAdornmentClick="TogglePasswordVisibility"
-                Class="mb-6" />
+                          Label="رمز عبور"
+                          Variant="Variant.Filled"
+                          Margin="Margin.Normal"
+                          InputType="_passwordInput"
+                          Adornment="Adornment.End"
+                          AdornmentIcon="@_passwordIcon"
+                          OnAdornmentClick="TogglePasswordVisibility"
+                          Class="mb-6" />
 
-            <MudButton ButtonType="ButtonType.Submit"
-                Variant="Variant.Filled"
-                Color="Color.Primary"
-                FullWidth="true"
-                Size="Size.Large"
-                DisableElevation="true"
-                Style="font-family:tahoma;height: 50px; font-weight: 600; border-radius: 8px;">
+                <MudButton ButtonType="ButtonType.Submit"
+                       Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       FullWidth="true"
+                       Size="Size.Large"
+                       DisableElevation="true"
+                       Style="font-family:tahoma;height: 50px; font-weight: 600; border-radius: 8px;">
                 ورود
-            </MudButton>
-        </EditForm>
-    </MudPaper>
-</MudContainer>
+                </MudButton>
+            </EditForm>
+        </MudPaper>
+    </MudContainer>
 
-<script>
+    <script>
     document.getElementById("refUsername").focus();
     document.getElementById("refUsername").addEventListener("keydown", function(event) {
         if (event.key === "Enter") {
             event.preventDefault();
             document.getElementById("txtPassword").focus();}});
-</script>
+    </script>
 
 @code {
     private bool _passwordVisible;
@@ -69,32 +65,32 @@
     private MudSelect<int> refAuthor;
     private MudTextField<string> refUsername;
     private MudTextField<string> refPassword;
-    private Account account = new Account ();
-    private Author author = new Author ();
-    private List<Author> lstAuthors = new List<Author> (); 
+    private Account account = new Account();
+    private Author author = new Author();
+    private List<Author> lstAuthors = new List<Author>();
     private int AuthorId = 0;
     private bool _firstRender = true;
 
     //LifeCycleEvents
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync ()
         {
         appState.OnChange += StateHasChanged;
         appState.OnChange += TriggerRender;
-        StateHasChanged ();
+        StateHasChanged();
         }
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnAfterRenderAsync (bool firstRender)
         {
         if (_firstRender)
             {
             _firstRender = false;
-            await Task.Delay (1);
+            await Task.Delay(1);
             }
         }
-    private void TriggerRender()
+    private void TriggerRender ()
         {
         InvokeAsync(StateHasChanged);
         }
-    public void Dispose()
+    public void Dispose ()
         {
         appState.OnChange -= TriggerRender;
         }
@@ -102,16 +98,19 @@
     public async Task BtnLogin ()
         {
         //Username and Password are bind
-        account = await be.LoginAsync(account) ?? new Account ();
-        if (account.AuthorId != 0)
+        account.AccountId = 0;
+        account.AuthorId = 0;
+        account.AccountTags = 0;
+        author = await be.LoginAsync(account) ?? new Author();
+        if (author.AuthorId != 0)
             {
-            appState.SetLoginStatus ("loggedin");
-            appState.SetUsername (account.Username);
-            appState.SetPassword (account.Password);
-            appState.SetAuthorId (account.AuthorId);
+            appState.SetLoginStatus("loggedin");
+            appState.SetUsername(account.Username);
+            appState.SetPassword(account.Password);
+            appState.SetAuthorId(author.AuthorId);
             //navigate
             await Task.Delay(1);
-            if((account.AccountTags & 2) == 2)
+            if ((author.AccountTags & 2) == 2)
                 {
                 appState.SetUserRole("Admin");
                 Snackbar.Add($"\n\nWelcome Admin", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
@@ -140,8 +139,8 @@
         {
         if (e.Key == "Enter")
             {
-            await Task.Delay (1);
-            await refPassword.FocusAsync ();
+            await Task.Delay(1);
+            await refPassword.FocusAsync();
             }
         }
-}
+    }

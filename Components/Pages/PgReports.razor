@@ -50,7 +50,7 @@
                 {
                 <div style="direction:rtl;margin-bottom:15px;">
                     <div>@paper.YearFa - @paper.PaperTitleFa</div>
-                    <div style="font-size:small;color:indianred;margin-right:40px;">@paper.JournalName</div>
+                    <div style="font-size:small;color:indianred;margin-right:40px;">@paper.Publisher</div>
                     <div style="font-size:small;color:royalblue;margin-right:40px;">@paper.Detail</div>
                 </div>
                 }
@@ -58,7 +58,7 @@
                 {
                 <div style="direction:ltr;margin-bottom:15px;">
                     <div>@paper.YearEn - @paper.PaperTitleEn</div>
-                    <div style="font-size:small;color:indianred;margin-left:40px;">@paper.JournalName</div>
+                    <div style="font-size:small;color:indianred;margin-left:40px;">@paper.Publisher</div>
                     <div style="font-size:small;color:royalblue;margin-left:40px;">@paper.Detail</div>
                 </div>
                 }
@@ -72,7 +72,7 @@
                     {
                         <div style="direction:rtl;margin-bottom:15px;">
                         <div>@paper.YearFa - @paper.PaperTitleFa</div>
-                        <div style="font-size:small;color:indianred;margin-right:40px;">@paperx.JournalName</div>
+                        <div style="font-size:small;color:indianred;margin-right:40px;">@paperx.Publisher</div>
                         <div style="font-size:small;color:royalblue;margin-right:40px;">@paperx.Detail</div>
                         </div>
                     }
@@ -80,7 +80,7 @@
                     {
                         <div style="direction:ltr;margin-bottom:15px;">
                         <div>@paper.YearEn - @paper.PaperTitleEn</div>
-                        <div style="font-size:small;color:indianred;margin-left:40px;">@paperx.JournalName</div>
+                        <div style="font-size:small;color:indianred;margin-left:40px;">@paperx.Publisher</div>
                         <div style="font-size:small;color:royalblue;margin-left:40px;">@paperx.Detail</div>
                         </div>
                     }
@@ -173,7 +173,7 @@
         {
         int _authorId = Convert.ToInt32(appState.AuthorId);
         lstAuthors.Clear();
-        lstAuthors = await be.Read_AllAuthorsAsync();
+        lstAuthors = await be.Read_AuthorsAsync();
         lstApprovedPapers = await be.Read_PapersAsync("approvedPapersByAuthorId", _authorId);
         lstWorkingPapers = await be.Read_PapersAsync("withAdmin", 1);
         StateHasChanged();
