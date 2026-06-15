@@ -21,7 +21,6 @@ namespace SuPapers.Models
         public string Email { get; set; } = "";
         public int AuthorTags { get; set; } = 0;
         public int AccountTags { get; set; } = 0;
-        public int ZOrder { get; set; } = 0;
         public List<Paper> Papers { get; set; } = new List<Paper> ();
         }
     public class Country
@@ -53,6 +52,41 @@ namespace SuPapers.Models
         public int ZOrder { get; set; } = 1;
         public int PercentShare { get; set; } = 100;
         public int PaperAuthorTags { get; set; } = 0; //1:student? 2:affiliated? 4:corresponding? 8:recordCreator?
+        public string AuthorNameEn { get; set; } = "";
+        public string AuthorNameFa { get; set; } = "";
+        public bool IsStudent
+            {
+            get => (PaperAuthorTags & 1) == 1;
+            set 
+                {
+                if (value)
+                    PaperAuthorTags |= 1;
+                else
+                    PaperAuthorTags &= ~1;
+                }
+            }
+        public bool Affiliated
+            {
+            get => (PaperAuthorTags & 2) == 2;
+            set 
+                {
+                if (value)
+                    PaperAuthorTags |= 2;
+                else
+                    PaperAuthorTags &= ~2;
+                }
+            }
+        public bool Corresponding
+            {
+            get => (PaperAuthorTags & 4) == 4;
+            set 
+                {
+                if (value)
+                    PaperAuthorTags |= 4;
+                else
+                    PaperAuthorTags &= ~4;
+                }
+            }
         }
     public class PaperField
         {

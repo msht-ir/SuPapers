@@ -113,26 +113,10 @@
         </div>
 
 @code {
-    private MudSelect<int> refDepartments;
-    private MudSelect<int> refAuthors;
-    private MudTextField<string> refSearchKeyword;
-    private Author author = new Author();
-    private MudTextField<string> refAuthorFa;
-    private MudTextField<string> refAuthorEn;
-    private MudTextField<string> refAuthorMobile;
-    private MudTextField<string> refAuthorEmail;
-    private MudTextField<string> refUsername;
-    private MudTextField<string> refPassword;
-    List<Author> lstAuthors = new();
-    private string _keyword = "";
     private string _cmd = "";
-    private int _authorid = 0;
     private Paper paper = new Paper();
-    private List<Department> lstDepartments = new();
     private List<Paper> lstWorkingPapers = new List<Paper>();
     private List<Paper> lstApprovedPapers = new List<Paper>();
-    private List<Paper> lstSearchedPapers = new List<Paper>();
-    private int _departmentid = 0;
     private bool _firstRender = true;
 
     //LifeCycleEvents
@@ -172,10 +156,8 @@
     private async Task ReadPapers ()
         {
         int _authorId = Convert.ToInt32(appState.AuthorId);
-        lstAuthors.Clear();
-        lstAuthors = await be.Read_AuthorsAsync();
-        lstApprovedPapers = await be.Read_PapersAsync("approvedPapersByAuthorId", _authorId);
         lstWorkingPapers = await be.Read_PapersAsync("withAdmin", 1);
+        lstApprovedPapers = await be.Read_PapersAsync("approved", 0);
         StateHasChanged();
         }
 
@@ -187,7 +169,6 @@
         }
     private void BtnExit ()
         {
-        //Snackbar.Add($"\n\nExiting Admin", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
         appState.SetCmd("");
         Navman.NavigateTo("/");
         }

@@ -143,17 +143,19 @@ modes:
   byDepartmentId
   byPaperTypeId
   byPaperFieldId
-  
+
 ## other stored procedures
+sp_Login
+
 sp_Create_Author
 sp_Create_Paper
 sp_Create_PaperAuthor
-sp_Login
-sp_Read_Authors
+
+sp_Read_PapersByYear
+sp_Read_PapersByAuthorKeyword
+
 sp_Read_AuthorsByKeyword
 sp_Read_AuthorsByYear
 sp_Read_Departments
 sp_Read_PaperFields
-sp_Read_Papers
-sp_Read_PapersByYear
 sp_Read_PaperTypes
