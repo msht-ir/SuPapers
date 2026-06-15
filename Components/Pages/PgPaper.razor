@@ -203,7 +203,7 @@
                                        StartIcon="@Icons.Material.Filled.Approval"
                                        OnClick="@(() => BtnSubmitPaper())"
                                        Style="font-family:tahoma;font-size:small;">
-                                تاييد
+                                به نويسنده بازگردانده شود
                                 </MudButton>
                                 <MudButton Variant="Variant.Outlined"
                                        Color="Color.Warning"
@@ -211,7 +211,7 @@
                                        StartIcon="@Icons.Material.Filled.Redo"
                                        OnClick="@(() => BtnApprovePaper(paper))"
                                        Style="font-family:tahoma;font-size:small;">
-                                به نويسنده بازگردانده شود
+                                تاييد مقاله
                                 </MudButton>
                             }
                             <MudButton Variant="Variant.Outlined"
@@ -703,38 +703,38 @@
         @if (appState.LoginStatus != "loggedin")
             {
             Navman.NavigateTo("/PgLogin");
-        }
+            }
         if (_firstRender)
-        {
+            {
             _firstRender = false;
+            }
         }
-    }
     private void TriggerRender ()
-    {
+        {
         InvokeAsync(StateHasChanged);
-    }
+        }
     public void Dispose ()
-    {
+        {
         appState.OnChange -= TriggerRender;
-    }
+        }
     public void Open () => IsOpen = true;
     //Methods
     private async Task ReadPaper ()
-    {
+        {
         _paperFieldId = 0;
         _papertypeid = 0;
         //Get Paper Data
         paper = await be.Read_PaperAsync(Convert.ToInt32(appState.PaperId));
         _paperlang = 0;
         _paperlang = paper.PaperLang switch
-        {
-            "Fa" => 1,
-            "En" => 2,
-            "Fr" => 3,
-            "Gr" => 4,
-            "Ar" => 5,
-            _ => 0
-        };
+            {
+                "Fa" => 1,
+                "En" => 2,
+                "Fr" => 3,
+                "Gr" => 4,
+                "Ar" => 5,
+                _ => 0
+                };
         //Get Authors
         lstAuthors.Clear();
         lstAuthors = await be.Read_AuthorsAsync();
@@ -754,64 +754,71 @@
         _paperFieldId = string.IsNullOrEmpty(paper.PaperFieldId.ToString()) ? 0 : paper.PaperFieldId;
         _papertypeid = paper.PaperTypeId;
 
-    }
+        }
     private async Task BtnSavePaper ()
-    {
+        {
         paper.PaperLang = _paperlang switch
-        {
-            1 => "Fa",
-            2 => "En",
-            3 => "Fr",
-            4 => "Gr",
-            5 => "Ar",
-            _ => "--"
-        };
+            {
+                1 => "Fa",
+                2 => "En",
+                3 => "Fr",
+                4 => "Gr",
+                5 => "Ar",
+                _ => "--"
+                };
         if (paper.PaperLang == "--")
-        {
+            {
             Snackbar.Add($"\n\nLanguage ?", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             return;
-        }
+            }
         paper.PaperTypeId = _papertypeid;
         paper.PaperFieldId = _paperFieldId;
         paper.PaperTags = 2;
         bool result = await be.Update_PaperAsync(paper);
         if (result)
-        {
+            {
             Snackbar.Add($"\n\nSaved", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
-        }
+            }
         else
-        {
+            {
             Snackbar.Add($"\n\nFailed", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
-        }
+            }
         appState.SetCmd("");
-    }
+        }
     //Paper-Author
     private void BtnAddNewPaperAuthor ()
-    {
+        {
         int _remainedShare = 0;
         _zOrder = lstPaperAuthors.Count + 1;
         _isStudent = false;
         _corresponding = false;
         _affiliated = false;
         foreach (PaperAuthor pa in lstPaperAuthors)
-        {
+            {
             _remainedShare += pa.PercentShare;
-        }
+            }
         _percentShare = (_remainedShare >= 100) ? 0 : (100 - _remainedShare);
         _cmd = "addnewpaperauthor";
         StateHasChanged();
-    }
+        }
     private async Task BtnCreateNewPaperAuthor ()
-    {
-        if (_authorId < 1)
         {
+        if (_authorId < 1)
+            {
             Snackbar.Add($"\n\nانتخاب نويسنده", Severity.Warning);
             return;
-        }
+            }
+        int _totalShare = 0;
+        foreach (PaperAuthor pprAut in lstPaperAuthors)
+            {
+            _totalShare += pprAut.PercentShare;
+            }
+        _percentShare = (_totalShare >= 100) ? 0 : (100 - _totalShare);
         PaperAuthor paperAuthor = new PaperAuthor()
             {
             PaperAuthorId = 1,
             ZOrder = _zOrder,
+            PercentShare = _percentShare,
             IsStudent = _isStudent,
             Corresponding = _corresponding,
             Affiliated = _affiliated,

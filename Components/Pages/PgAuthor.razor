@@ -48,11 +48,11 @@ else
                     <h5>-</h5>
                     }
                 </div>
-                <br />
-                <MudContainer Class="mt-2 px-0" Style="max-width:500px;">
+            <br />
+                <MudContainer Class="mt-1 px-0" Style="max-width:400px;">
                     <MudCard Class="mx-0" elevation="2">
                         <div>
-                            <MudCardContent Style="background-color: rgba(250,250,250);padding:40px;max-width:500px;">
+                            <MudCardContent Style="background-color: rgba(250,250,250);padding:20px;max-width:400px;">
                                 <div class="mb-2" style="text-align:right; margin-right:30px; margin-left:30px;">
                                     <MudSelect T="int"
                                            @ref="refDepartments"
@@ -62,7 +62,7 @@ else
                                            Class="w-auto my-select"
                                            Variant="Variant.Outlined"
                                            Margin="Margin.Dense"
-                                           Style="text-align:right;color:royalblue;width:140px;font-size:small;max-width:500px;margin-bottom:25px;">
+                                           Style="text-align:right;color:royalblue;width:140px;font-size:small;max-width:400px;margin-bottom:25px;">
                                     <MudSelectItem Value="0"><span style="text-align:right;font-family:Tahoma;">گروه آموزشي</span></MudSelectItem>
                                     @foreach (var department in lstDepartments)
                                         {
@@ -94,12 +94,12 @@ else
                                               Style="font-family: 'Segoe UI';direction:ltr;font-size:small;margin-bottom:25px;" />
                                 <h6 style="direction:rtl;text-align:left;font-size:small;margin-left:20px;color:indianred;">شماره ملي</h6>
                                 <MudNumericField @bind-Value="_NationalId"
-                                              Label=""
-                                              Variant="Variant.Text"
-                                              Margin="Margin.Dense"
-                                              Autocomplete="off"
-                                              Class="my-textfield"
-                                              Style="font-family: 'Segoe UI';direction:ltr;font-size:small;margin-bottom:25px;" />
+                                                 Label=""
+                                                 Variant="Variant.Text"
+                                                 Margin="Margin.Dense"
+                                                 Autocomplete="off"
+                                                 Class="my-textfield"
+                                                 Style="font-family: 'Segoe UI';direction:ltr;font-size:small;margin-bottom:25px;" />
                                 <h6 style="direction:rtl;text-align:left;font-size:small;margin-left:20px;color:indianred;">تلفن همراه</h6>
                                 <MudTextField @ref="refAuthorMobile"
                                               @bind-Value="_Mobile"
@@ -119,64 +119,63 @@ else
                                               Class="my-textfield"
                                               Style="font-family: 'Segoe UI';direction:ltr;font-size:small;" />
                                 </div>
-                            <br />
-                            <br />
                                 <div class="d-flex align-content-center align-items-center justify-content-center">
-                                @if (_cmd == "editauthoraccount")
-                                    {
-                                        <div class="d-flex flex-column gap-1">
-                                        <MudTextField @ref="refUsername"
-                                                      @bind-Value="_Username"
-                                                      Label="user"
-                                                      Variant="Variant.Text"
-                                                      Margin="Margin.Dense"
-                                                      Autocomplete="off"
-                                                      Class="my-textfield"
-                                                      Style="color:indianred;font-family: 'Segoe UI';direction:ltr;font-size:small;" />
-                                        <MudTextField @ref="refPassword"
-                                                      @bind-Value="_Password"
-                                                      Label="pass"
-                                                      Variant="Variant.Text"
-                                                      Margin="Margin.Dense"
-                                                      Autocomplete="off"
-                                                      Class="my-textfield"
-                                                      Style="color:indianred;font-family: 'Segoe UI';direction:ltr;font-size:small;" />
-                                            <div class="d-flex gap-2" style="margin-top:30px;">
-                                                <MudButton Variant="Variant.Outlined"
-                                                       Color="Color.Primary"
-                                                       Size="Size.Small"
-                                                       StartIcon="@Icons.Material.Filled.Save"
-                                                       style="font-family:tahoma;text-align:right;font-size:small;"
-                                                       OnClick="@(() => BtSaveAuthorAccount(author.AuthorId))">
-                                                    <span style="font-family:Tahoma;">
-                                                    ذخیره
-                                                    </span>
-                                                </MudButton>
-                                                <MudButton Variant="Variant.Outlined"
-                                                       Color="Color.Secondary"
-                                                       Size="Size.Small"
-                                                       StartIcon="@Icons.Material.Filled.Cancel"
-                                                       style="font-family:tahoma;text-align:right;font-size:small;"
-                                                       OnClick="@(() => BtnExit())">
-                                                    <span style="font-family:Tahoma;">
-                                                    انصراف
-                                                    </span>
-                                                </MudButton>
-                                            </div>
-                                        </div>
-                                    }
-                                else
-                                {
-                                <MudButton Variant="Variant.Outlined"
+                                    <MudButton Variant="Variant.Outlined"
                                            Color="Color.Primary"
                                            Size="Size.Small"
                                            StartIcon="@Icons.Material.Filled.Save"
                                            OnClick="@(() => BtnSaveAuthor())"
                                            Style="font-family:tahoma;margin:15px; padding-left:30px;">
                                     ذخيره
-                                    </MudButton>                                    
-                                }
+                                    </MudButton>
+                                <br />
+                                <br />
                                 </div>
+                            @if (_cmd == "editauthoraccount")
+                                {
+                                <hr />
+                                <h6 style="text-align:center; color:indianred;font-weight:bold;">اکانت نويسنده</h6>
+                                    <div class="d-flex flex-column gap-1">
+                                    <MudTextField @ref="refUsername"
+                                                  @bind-Value="_Username"
+                                                  Label="user"
+                                                  Variant="Variant.Text"
+                                                  Margin="Margin.Dense"
+                                                  Autocomplete="off"
+                                                  Class="my-textfield"
+                                                  Style="color:indianred;font-family: 'Segoe UI';direction:ltr;font-size:small;" />
+                                    <MudTextField @ref="refPassword"
+                                                  @bind-Value="_Password"
+                                                  Label="pass"
+                                                  Variant="Variant.Text"
+                                                  Margin="Margin.Dense"
+                                                  Autocomplete="off"
+                                                  Class="my-textfield"
+                                                  Style="color:indianred;font-family: 'Segoe UI';direction:ltr;font-size:small;" />
+                                        <div class="d-flex gap-2" style="margin-top:30px;">
+                                            <MudButton Variant="Variant.Outlined"
+                                                   Color="Color.Primary"
+                                                   Size="Size.Small"
+                                                   StartIcon="@Icons.Material.Filled.Save"
+                                                   style="font-family:tahoma;text-align:right;font-size:small;"
+                                                   OnClick="@(() => BtSaveAuthorAccount(author.AuthorId))">
+                                                <span style="font-family:Tahoma;">
+                                                ذخیره اکانت
+                                                </span>
+                                            </MudButton>
+                                            <MudButton Variant="Variant.Outlined"
+                                                   Color="Color.Secondary"
+                                                   Size="Size.Small"
+                                                   StartIcon="@Icons.Material.Filled.Cancel"
+                                                   style="font-family:tahoma;text-align:right;font-size:small;"
+                                                   OnClick="@(() => BtnExit())">
+                                                <span style="font-family:Tahoma;">
+                                                انصراف
+                                                </span>
+                                            </MudButton>
+                                        </div>
+                                    </div>
+                                }
                             </MudCardContent>
                         </div>
                     </MudCard>
@@ -194,7 +193,7 @@ else
             </MudContainer>
         </div>
     }
-<PageTitle>Papers</PageTitle>
+<PageTitle>Author</PageTitle>
 @code {
     public bool _hasFetched = false;
     private MudSelect<int> refDepartments;
@@ -248,9 +247,9 @@ else
             _cmd = "editauthor";
             }
         else
-        {
-            _cmd = "addnewauthor";            
-        }
+            {
+            _cmd = "addnewauthor";
+            }
         _cmd = appState.Cmd ?? "";
         _hasFetched = true;
         }
@@ -303,7 +302,7 @@ else
             author.Email = _Email;
             author.AuthorTags = _AuthorTags;
             int resultId = await be.Create_AuthorAsync(author);
-            if (resultId>0)
+            if (resultId > 0)
                 {
                 Snackbar.Add($"\n\nنويسنده جديد ايجاد شد", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
                 appState.SetCmd("");
@@ -324,7 +323,7 @@ else
             if (result)
                 {
                 Snackbar.Add($"\n\nتغييرات ذخيره شد", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
-                appState.SetCmd ("");
+                appState.SetCmd("");
                 BtnEditAuthorAccount();
                 }
             }
@@ -359,7 +358,7 @@ else
                 {
                 Snackbar.Add($"\n\nاکانت ايجاد شد", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
                 _cmd = "";
-                BtnExit ();
+                BtnExit();
                 }
             }
         else
