@@ -79,13 +79,13 @@ else
                         <HeaderContent>
                         <MudTh>نام فارسي</MudTh>
                         <MudTh>نام لاتين</MudTh>
-                        <MudTh>شماره ملي</MudTh>
+                        <MudTh>تلفن همراه</MudTh>
                         <MudTh>عملیات</MudTh>
                         </HeaderContent>
                         <RowTemplate>
                         <MudTd DataLabel="Year">@context.AuthorNameFa</MudTd>
                         <MudTd DataLabel="Author">@context.AuthorNameEn</MudTd>
-                        <MudTd DataLabel="Author">@context.NationalId</MudTd>
+                        <MudTd DataLabel="Author">@context.Mobile</MudTd>
                             <MudTd DataLabel="Action">
                                 <MudButton Variant="Variant.Outlined"
                                        Color="Color.Success"
@@ -225,6 +225,11 @@ else
         }
     public void BtnEditAuthor (int authorId)
         {
+        if (authorId < 1)
+            {
+            Snackbar.Add($"\n\nيک نويسنده راانتخاب کنيد", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            return;
+            }
         appState.SetAuthorId(authorId);
         appState.SetCmd("editauthor");
         Navman.NavigateTo("/PgAuthor");
@@ -251,7 +256,6 @@ else
         }
     private void BtnExit ()
         {
-        //Snackbar.Add($"\n\nExiting Admin", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
         appState.SetCmd("");
         Navman.NavigateTo("/PgPapers");
         }

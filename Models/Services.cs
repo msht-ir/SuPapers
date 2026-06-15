@@ -145,7 +145,7 @@ namespace SuPapers.Models.Services
             cmd.Parameters.AddWithValue ("@Mobile", author.Mobile);
             cmd.Parameters.AddWithValue ("@Email", author.Email);
             cmd.Parameters.AddWithValue ("@AuthorTags", author.AuthorTags);
-            int i = await cmd.ExecuteNonQueryAsync ();
+            int i = (int) await cmd.ExecuteScalarAsync ();
             await cnn.CloseAsync ();
             Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"author created({author.AuthorId}, {author.AuthorNameEn})" };
             bool result = await Create_LogAsync (_logx);
