@@ -110,7 +110,7 @@ namespace SuPapers.Models
         public string URLx { get; set; } = "";
         public string PaperNotes { get; set; } = "";
         public string FirstAuthorName { get; set; } = "";
-        public int PaperTags { get; set; } = 0; // 0:approved? 1:with Author?  
+        public int PaperTags { get; set; } = 0; // bit1:approved? bit2:with Author?  
         public List<Author> Authors { get; set; } = new List<Author> (); //put first author in it (when selecting all papers), and put every co-author in it (when selecting one paper)
         }
     public class PaperType

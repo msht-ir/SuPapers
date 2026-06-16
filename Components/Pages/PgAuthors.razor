@@ -55,7 +55,9 @@ else
                 <MudText Typo="Typo.h6"
                      Class="mb-4"
                      Style="text-align:center;font-family:tahoma;">
-                لیست نويسندگان
+                <img src="/img/icoauthors.png" width="60" />
+                <br />
+                نويسندگان
                 </MudText>
                 <div class="d-flex align-content-center align-items-center">
                     <MudAutocomplete T="int"
@@ -76,7 +78,8 @@ else
                         </ItemTemplate>
                     </MudAutocomplete>
                 </div>
-            <hr style="color:royalblue" />
+            @* <hr style="color:royalblue" /> *@
+            <br />
             @* Authors List *@
             @if (lstAuthors.Count >= 1)
                 {
@@ -168,42 +171,42 @@ else
         @if (appState.LoginStatus != "loggedin")
             {
             Navman.NavigateTo("/PgLogin");
-        }
+            }
         if (_firstRender)
-        {
+            {
             _firstRender = false;
+            }
         }
-    }
     private void TriggerRender ()
-    {
+        {
         InvokeAsync(StateHasChanged);
-    }
+        }
     public void Dispose ()
-    {
+        {
         appState.OnChange -= TriggerRender;
-    }
+        }
     //Methods
     private async Task OnDepartmentChanged (int newValue)
-    {
+        {
         _departmentid = newValue;
         StateHasChanged();
         //await refUser.FocusAsync();
-    }
+        }
     private async Task OnAuthorChanged (int newValue)
-    {
+        {
         //update TeacherId from the event
         _authorid = newValue;
         StateHasChanged();
         //await refUser.FocusAsync();
-    }
+        }
     private async Task FeedLists ()
-    {
+        {
         lstAuthors.Clear();
         lstAuthors = await be.Read_AuthorsAsync();
         StateHasChanged();
-    }
+        }
     private async Task<IEnumerable<int>> SearchAuthors (string value, CancellationToken ct)
-    {
+        {
         // If nothing is typed, return all authors or a subset
         if (string.IsNullOrEmpty(value))
             return lstAuthors.Select(x => x.AuthorId);
@@ -213,45 +216,45 @@ else
             .Where(x => x.AuthorNameEn.Contains(value, StringComparison.InvariantCultureIgnoreCase) ||
                         x.AuthorNameFa.Contains(value))
             .Select(x => x.AuthorId);
-    }
+        }
     private string GetAuthorName (int id)
-    {
+        {
         if (id == 0)
             return "";
         var author = lstAuthors.FirstOrDefault(a => a.AuthorId == id);
         return author != null ? $"{author.AuthorNameEn} - {author.AuthorNameFa}" : "";
-    }
+        }
     //Author Buttons
     private async Task BtnAddNewAuthor ()
-    {
+        {
         appState.SetAuthorId(0);
         appState.SetCmd("addnewauthor");
         Navman.NavigateTo("/PgAuthor");
-    }
+        }
     public void BtnEditAuthor (int authorId)
-    {
-        if (authorId < 1)
         {
+        if (authorId < 1)
+            {
             Snackbar.Add($"\n\nيک نويسنده راانتخاب کنيد", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             return;
-        }
+            }
         appState.SetAuthorId(authorId);
         appState.SetCmd("editauthor");
         Navman.NavigateTo("/PgAuthor");
-    }
+        }
     //Exit
     private void BtnCancel ()
-    {
+        {
         _cmd = "";
         appState.SetCmd("");
-    }
-    private void BtnGotoAuthorsPage ()
-    {
-        if (appState.UserRole == "Admin")
-        {
-            Navman.NavigateTo("/PgAuthors");
         }
-    }
+    private void BtnGotoAuthorsPage ()
+        {
+        if (appState.UserRole == "Admin")
+            {
+            Navman.NavigateTo("/PgAuthors");
+            }
+        }
     private void BtnReportAuthorPapers (int authorId)
         {
         Snackbar.Add($"\n\nاين ويژگي هنوز ايجاد نشده است", Severity.Info, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });

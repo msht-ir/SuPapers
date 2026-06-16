@@ -25,7 +25,7 @@
             @appState.Username (@appState.UserRole.ToLower())
             </MudButton>
         </div>
-        <hr />
+    <hr />
         <MudText Typo="Typo.h6"
              Class="mb-4"
              Style="text-align:center;font-family:tahoma;font-size:small;">
@@ -163,7 +163,7 @@
                                     @* Url *@
                                     <MudTextField @ref="refUrl"
                                                   @bind-Value="paper.URLx"
-                                                  Label="URL (web page)"
+                                                  Label="URL"
                                                   Variant="Variant.Text"
                                                   Margin="Margin.Dense"
                                                   Autocomplete="off"
@@ -174,7 +174,7 @@
                                     @* DOI *@
                                     <MudTextField @ref="refDOI"
                                                   @bind-Value="paper.DOI"
-                                                  Label="DOE"
+                                                  Label="DOI"
                                                   Variant="Variant.Text"
                                                   Margin="Margin.Dense"
                                                   Autocomplete="off"
@@ -394,11 +394,20 @@
                                         </MudItem>
                                         <MudItem xs="12" sm="2">
                                             <MudSwitch @bind-Value="_isStudent"
-                                                   Color="Color.Success"
+                                                   Color="Color.Warning"
                                                    Dense="true"
                                                    Style="font-family:Tahoma;"
                                                    title="آيا نويسنده دانشجو است؟">
                                             <MudText Typo="Typo.body1" Style="font-family:Tahoma;">دانشجو</MudText>
+                                            </MudSwitch>
+                                        </MudItem>
+                                        <MudItem xs="12" sm="2">
+                                            <MudSwitch @bind-Value="_affiliated"
+                                                   Color="Color.Success"
+                                                   Dense="true"
+                                                   Style="font-family:Tahoma;"
+                                                   title="آيا نويسنده وابستگي سازماني دارد؟">
+                                            <MudText Typo="Typo.body1" Style="font-family:Tahoma;">وابسته</MudText>
                                             </MudSwitch>
                                         </MudItem>
                                         <MudItem xs="12" sm="2">
@@ -408,15 +417,6 @@
                                                    Style="font-family:Tahoma;"
                                                    title="آيا نويسنده مسئول است؟">
                                             <MudText Typo="Typo.body1" Style="font-family:Tahoma;">مسئول</MudText>
-                                            </MudSwitch>
-                                        </MudItem>
-                                        <MudItem xs="12" sm="2">
-                                            <MudSwitch @bind-Value="_affiliated"
-                                                   Color="Color.Warning"
-                                                   Dense="true"
-                                                   Style="font-family:Tahoma;"
-                                                   title="آيا نويسنده وابستگي سازماني دارد؟">
-                                            <MudText Typo="Typo.body1" Style="font-family:Tahoma;">وابسته</MudText>
                                             </MudSwitch>
                                         </MudItem>
                                         <div class="d-flex justify-center w-100 mt-4">
@@ -486,7 +486,7 @@
                         <RowTemplate Context="paperAuthor">
                         <MudTd DataLabel="نویسنده">@paperAuthor.AuthorNameFa</MudTd>
                         <MudTd DataLabel="Author">@paperAuthor.AuthorNameEn</MudTd>
-                        <MudTd DataLabel="ZOrder">@paperAuthor.ZOrder</MudTd>
+                        <MudTd DataLabel="ZOrder">@(paperAuthor.Corresponding ? paperAuthor.ZOrder + " * " : paperAuthor.ZOrder)</MudTd>
                         <MudTd DataLabel="Percent">@paperAuthor.PercentShare</MudTd>
                         <MudTd DataLabel="َAffiliated">@(paperAuthor.Affiliated ? "بله" : "خير")</MudTd>
                         @* change content of this column based on state *@
@@ -558,12 +558,12 @@
                                                      Min="10"
                                                      Max="100" />
                                         <MudItem xs="12" sm="3">
-                                            <MudSwitch @bind-Value="_isStudent"
+                                            <MudSwitch @bind-Value="_affiliated"
                                                    Color="Color.Success"
                                                    Dense="true"
                                                    Style="font-family:Tahoma;"
-                                                   title="آيا نويسنده دانشجو است؟">
-                                            <MudText Typo="Typo.body1" Style="font-family:Tahoma;font-size:small;">دانشجو</MudText>
+                                                   title="آيا نويسنده آدرس دانشگاه را استفاده کرده است؟">
+                                            <MudText Typo="Typo.body1" Style="font-family:Tahoma;font-size:small;">وابسته</MudText>
                                             </MudSwitch>
                                         </MudItem>
                                         <MudItem xs="12" sm="3">
@@ -576,12 +576,12 @@
                                             </MudSwitch>
                                         </MudItem>
                                         <MudItem xs="12" sm="3">
-                                            <MudSwitch @bind-Value="_affiliated"
+                                            <MudSwitch @bind-Value="_isStudent"
                                                    Color="Color.Warning"
                                                    Dense="true"
                                                    Style="font-family:Tahoma;"
-                                                   title="آيا نويسنده آدرس دانشگاه را استفاده کرده است؟">
-                                            <MudText Typo="Typo.body1" Style="font-family:Tahoma;font-size:small;">وابسته</MudText>
+                                                   title="آيا نويسنده دانشجو است؟">
+                                            <MudText Typo="Typo.body1" Style="font-family:Tahoma;font-size:small;">دانشجو</MudText>
                                             </MudSwitch>
                                         </MudItem>
                                         <MudButton Variant="Variant.Outlined"
@@ -822,7 +822,10 @@
             {
             _totalShare += pprAut.PercentShare;
             }
-        _percentShare = (_totalShare >= 100) ? 0 : (100 - _totalShare);
+        if (_percentShare > (100 - _totalShare))
+            {
+            Snackbar.Add($"\n\nدرصد مشارکت", Severity.Warning); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
+            }
         PaperAuthor paperAuthor = new PaperAuthor()
             {
             PaperAuthorId = 1,
@@ -968,17 +971,18 @@
                 appState.SetPaperId(_paperAuthor.PaperId);
                 paper.PaperTags = 2;
                 bool result2 = await be.Update_PaperAsync(paper);
+                //refresh
+                lstPaperAuthors.Clear();
+                lstPaperAuthors = await be.Read_PaperAuthorsAsync(_paperAuthor.PaperId);
                 //check ZOrders
                 int _cnt = lstPaperAuthors.Count;
                 foreach (PaperAuthor pprAut in lstPaperAuthors)
                     {
                     if (pprAut.ZOrder > _cnt)
                         {
-                        Snackbar.Add($"\n\nترتيب آتورها را چک کنيد : {pprAut.AuthorNameFa} - {pprAut.AuthorNameEn}", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+                        Snackbar.Add($"\n\nترتيب آتورها ? {pprAut.AuthorNameFa}", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
                         }
                     }
-                lstPaperAuthors.Clear();
-                lstPaperAuthors = await be.Read_PaperAuthorsAsync(_paperAuthor.PaperId);
                 StateHasChanged();
                 }
             }
