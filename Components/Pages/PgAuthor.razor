@@ -24,17 +24,17 @@ else
                        Style="font-family:tahoma">
                 بازگشت
                 </MudButton>
+                <MudButton Variant="Variant.Text"
+                       Color="Color.Dark"
+                       StartIcon="@Icons.Material.Filled.PersonOutline"
+                       Style="font-family:tahoma;margin-left:20px;margin-right:20px;font-size:small;">
+                @appState.Username (@appState.UserRole.ToLower())
+                </MudButton>
             </div>
         <hr />
             <MudContainer MaxWidth="MaxWidth.Medium" Class="mt-8">
-                <MudText Typo="Typo.h6"
-                     Class="mb-4"
-                     Style="text-align:center;font-family:tahoma;font-size:small;">
-                @appState.Username (@appState.UserRole.ToLower())
-                </MudText>
             @* ADD / EDIT AUTHOR *@
                 <div style="text-align:center;">
-                <hr style="color:red" />
                 @if (_cmd == "addnewauthor")
                     {
                     <h6>ايجاد نويسنده جديد</h6>
@@ -239,7 +239,6 @@ else
     private Paper paper = new Paper();
     private List<Department> lstDepartments = new();
     private int _departmentId = 0;
-
 
     private int _NationalId = 0;
     private string _Mobile = "";

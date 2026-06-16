@@ -48,15 +48,16 @@ else
                            Style="font-family:tahoma;margin-left:20px;margin-right:20px;">
                     گزارشات
                     </MudButton>
+                    <MudButton Variant="Variant.Text"
+                           Color="Color.Dark"
+                           StartIcon="@Icons.Material.Filled.PersonOutline"
+                           Style="font-family:tahoma;margin-left:20px;margin-right:20px;font-size:small;">
+                    @appState.Username (@appState.UserRole.ToLower())
+                    </MudButton>
                 }
             </div>
         <hr />
-            <MudContainer MaxWidth="MaxWidth.Medium" Class="mt-8">
-                <MudText Typo="Typo.h6"
-                     Class="mb-4"
-                     Style="text-align:center;font-family:tahoma;font-size:small;">
-                @appState.Username (@appState.UserRole.ToLower())
-                </MudText>
+            <MudContainer MaxWidth="MaxWidth.Medium" Class="mt-2">
             @* Add/Edit Author *@
             @if ((_cmd == "addnewauthor") || (_cmd == "editauthor"))
                 {
@@ -64,15 +65,16 @@ else
                 }
             else
                 {
-                    <MudText Typo="Typo.h5"
-                         Class="mb-4"
+                    <MudText Typo="Typo.h6"
+                         Class="mb-2"
                          Style="text-align:center;font-family:tahoma;">
+                    <img src="/img/icoPapers.png" width="60" />
+                    <br />
                     لیست مقالات
                     </MudText>
                 @if (appState.UserRole == "Admin")
                     {
                     @* A) if mode= UserAdmin *@
-                    <hr style="color:red" />
                         <div class="d-flex align-content-center align-items-center">
                         @* Edit Author from List *@
                             <MudButton Variant="Variant.Filled"
@@ -102,6 +104,7 @@ else
                             </MudAutocomplete>
                         </div>
                     @*
+                        --- Search authors by keyword and list their papers ---
                         <div class="d-flex align-content-center align-items-center">
                         <h6 style="direction:rtl;text-align:right; margin-left:25px;">مقالات نويسندگان</h6>
                         // Search Papers by AuthorName From List

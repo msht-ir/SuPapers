@@ -11,23 +11,29 @@
     @* FOOTER: EXIT *@
         <div class="modal-header">
             <MudButton Variant="Variant.Text"
-                   StartIcon="@Icons.Material.Filled.ArrowBack"
-                   Color="Color.Primary"
-                   OnClick="@BtnBackToPapers"
-                   Style="font-family:Tahoma;">
-            بازگشت به لیست مقالات
-            </MudButton>
-            <MudButton Variant="Variant.Text"
                    Color="Color.Error"
                    StartIcon="@Icons.Material.Filled.Logout"
                    OnClick="()=>BtnExit()"
                    Style="font-family:tahoma;padding-left:40px">
             خروج از سامانه
             </MudButton>
+            <MudButton Variant="Variant.Text"
+                   StartIcon="@Icons.Material.Filled.FolderOpen"
+                   Color="Color.Primary"
+                   OnClick="@BtnBackToPapers"
+                   Style="font-family:Tahoma;">
+            بازگشت به لیست مقالات
+            </MudButton>
+            <MudButton Variant="Variant.Text"
+                   Color="Color.Dark"
+                   StartIcon="@Icons.Material.Filled.PersonOutline"
+                   Style="font-family:tahoma;margin-left:20px;margin-right:20px;font-size:small;">
+            @appState.Username (@appState.UserRole.ToLower())
+            </MudButton>
+        <img src="/img/logo.png" width="150" style="margin-right:10px;" />
         </div>
 
         <div class="d-flex gap-3 justify-content-center align-items-center">
-        <img src="/img/logo.png" width="300" style="margin-right:10px;" />
         </div>
         <div class="d-flex gap-3 justify-content-center align-items-center">
         <MudText Typo="Typo.h6" Class="mb-1 fw-bold" Style="font-family:tahoma">معاونت پژوهشي دانشگاه صفاهان</MudText>
@@ -48,69 +54,69 @@
             {
             if ((@paper.PaperLang == "Fa") || (@paper.PaperLang == "Ar"))
                 {
-                <div style="direction:rtl;margin-bottom:15px;">
+                    <div style="direction:rtl;margin-bottom:15px;">
                     <div>@paper.YearFa - @paper.PaperTitleFa</div>
                     <div style="font-size:small;color:indianred;margin-right:40px;">@paper.Publisher</div>
                     <div style="font-size:small;color:royalblue;margin-right:40px;">@paper.Detail</div>
-                </div>
+                    </div>
                 }
             else
                 {
-                <div style="direction:ltr;margin-bottom:15px;">
+                    <div style="direction:ltr;margin-bottom:15px;">
                     <div>@paper.YearEn - @paper.PaperTitleEn</div>
                     <div style="font-size:small;color:indianred;margin-left:40px;">@paper.Publisher</div>
                     <div style="font-size:small;color:royalblue;margin-left:40px;">@paper.Detail</div>
-                </div>
+                    </div>
                 }
             }
-            <hr />
-            <h3>Approved Papers:</h3>
-            <hr />
-            @foreach (Paper paperx in lstApprovedPapers)
+        <hr />
+        <h3>Approved Papers:</h3>
+        <hr />
+        @foreach (Paper paperx in lstApprovedPapers)
+            {
+            if ((@paperx.PaperLang == "Fa") || (@paperx.PaperLang == "Ar"))
                 {
-                if ((@paperx.PaperLang == "Fa") || (@paperx.PaperLang == "Ar"))
-                    {
-                        <div style="direction:rtl;margin-bottom:15px;">
-                        <div>@paper.YearFa - @paper.PaperTitleFa</div>
-                        <div style="font-size:small;color:indianred;margin-right:40px;">@paperx.Publisher</div>
-                        <div style="font-size:small;color:royalblue;margin-right:40px;">@paperx.Detail</div>
-                        </div>
-                    }
-                else
-                    {
-                        <div style="direction:ltr;margin-bottom:15px;">
-                        <div>@paper.YearEn - @paper.PaperTitleEn</div>
-                        <div style="font-size:small;color:indianred;margin-left:40px;">@paperx.Publisher</div>
-                        <div style="font-size:small;color:royalblue;margin-left:40px;">@paperx.Detail</div>
-                        </div>
-                    }
+                    <div style="direction:rtl;margin-bottom:15px;">
+                    <div>@paper.YearFa - @paper.PaperTitleFa</div>
+                    <div style="font-size:small;color:indianred;margin-right:40px;">@paperx.Publisher</div>
+                    <div style="font-size:small;color:royalblue;margin-right:40px;">@paperx.Detail</div>
+                    </div>
                 }
+            else
+                {
+                    <div style="direction:ltr;margin-bottom:15px;">
+                    <div>@paper.YearEn - @paper.PaperTitleEn</div>
+                    <div style="font-size:small;color:indianred;margin-left:40px;">@paperx.Publisher</div>
+                    <div style="font-size:small;color:royalblue;margin-left:40px;">@paperx.Detail</div>
+                    </div>
+                }
+            }
 
-            </div>
-        <br />
-        <br />
         </div>
+    <br />
+    <br />
+    </div>
 
 
 
 
-    @* FOOTER: EXIT *@
-        <div class="modal-footer">
-            <MudButton Variant="Variant.Text"
-                   StartIcon="@Icons.Material.Filled.ArrowBack"
-                   Color="Color.Primary"
-                   OnClick="@BtnBackToPapers"
-                   Style="font-family:Tahoma;">
-            بازگشت به لیست مقالات
-            </MudButton>
-            <MudButton Variant="Variant.Text"
-                   Color="Color.Error"
-                   StartIcon="@Icons.Material.Filled.Logout"
-                   OnClick="()=>BtnExit()"
-                   Style="font-family:tahoma;padding-left:40px">
-            خروج از سامانه
-            </MudButton>
-        </div>
+@* FOOTER: EXIT *@
+    <div class="modal-footer">
+        <MudButton Variant="Variant.Text"
+               StartIcon="@Icons.Material.Filled.ArrowBack"
+               Color="Color.Primary"
+               OnClick="@BtnBackToPapers"
+               Style="font-family:Tahoma;">
+        بازگشت به لیست مقالات
+        </MudButton>
+        <MudButton Variant="Variant.Text"
+               Color="Color.Error"
+               StartIcon="@Icons.Material.Filled.Logout"
+               OnClick="()=>BtnExit()"
+               Style="font-family:tahoma;padding-left:40px">
+        خروج از سامانه
+        </MudButton>
+    </div>
 
 @code {
     private string _cmd = "";

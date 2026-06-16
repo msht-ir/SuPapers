@@ -18,14 +18,23 @@
                    Style="font-family:Tahoma;">
             بازگشت به لیست مقالات
             </MudButton>
+            <MudButton Variant="Variant.Text"
+                   Color="Color.Dark"
+                   StartIcon="@Icons.Material.Filled.PersonOutline"
+                   Style="font-family:tahoma;margin-left:20px;margin-right:20px;font-size:small;">
+            @appState.Username (@appState.UserRole.ToLower())
+            </MudButton>
         </div>
+        <hr />
         <MudText Typo="Typo.h6"
              Class="mb-4"
              Style="text-align:center;font-family:tahoma;font-size:small;">
-        @appState.Username (@appState.UserRole.ToLower())
+        <img src="/img/icoPaper.png" width="40" style="text-align:center;margin-right:10px" />
         </MudText>
     <hr />
-    <div style="text-align:center;direction:rtl;"><h5>الف - مشخصات مقاله</h5></div>
+        <div style="text-align:center;direction:rtl;">
+        <h5>الف - مشخصات مقاله</h5>
+        </div>
         <div style="max-width:860px; margin:0 auto;">
             <EditForm Model="lstPaperAuthors" style="display:flex; flex-direction:column; text-align:center;">
                 <MudContainer Class="mt-2 px-0">
@@ -883,41 +892,6 @@
             }
         StateHasChanged();
         }
-    public async Task BtnDeletePaperAuthor (PaperAuthor _paperAuthor)
-        {
-        _cmd = "";
-        if (lstPaperAuthors.Count == 1)
-            {
-            Snackbar.Add($"\n\nتنها آتور را حذف نکنيد", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
-            return;
-            }
-        else
-            {
-            //ASK
-            var message = new MarkupString($"<hr>نويسنده حذف شود؟ مطمئن هستيد؟ <br/><br/>Do you want to <span style='color:indianred'>DELETE</span>  this author?<br/><br/><div style='text-align:center'><img src='/img/icoDelete.png' width='70'/></div><br><hr>");
-            bool? confirmResult = await DialogService.ShowMessageBox(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "No");
-            if (confirmResult == true)
-                {
-                appState.SetPaperId(_paperAuthor.PaperAuthorId);
-                PaperAuthor paperAuthor = new PaperAuthor()
-                    {
-                    PaperAuthorId = 1, //I will delete this PaperAuthor by other ids, here just to prevent error
-                    PaperId = _paperAuthor.PaperId,
-                    AuthorId = _paperAuthor.AuthorId,
-                    ZOrder = 1 //here just to prevent error
-                    };
-                bool result = await be.Delete_PaperAuthorByIdsAsync(paperAuthor);
-                //remove approval
-                appState.SetPaperId(_paperAuthor.PaperId);
-                paper.PaperTags = 2;
-                bool result2 = await be.Update_PaperAsync(paper);
-                //
-                lstPaperAuthors.Clear();
-                lstPaperAuthors = await be.Read_PaperAuthorsAsync(_paperAuthor.PaperId);
-                StateHasChanged();
-                }
-            }
-        }
     public async Task BtnEditPaperAuthorSpecs (PaperAuthor _paperAuthor)
         {
         _zOrder = _paperAuthor.ZOrder;
@@ -966,7 +940,49 @@
             StateHasChanged();
             }
         }
-    //
+    public async Task BtnDeletePaperAuthor (PaperAuthor _paperAuthor)
+        {
+        _cmd = "";
+        if (lstPaperAuthors.Count == 1)
+            {
+            Snackbar.Add($"\n\nتنها آتور را حذف نکنيد", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            return;
+            }
+        else
+            {
+            //ASK
+            var message = new MarkupString($"<hr>نويسنده حذف شود؟ مطمئن هستيد؟ <br/><br/>Do you want to <span style='color:indianred'>DELETE</span>  this author?<br/><br/><div style='text-align:center'><img src='/img/icoDelete.png' width='70'/></div><br><hr>");
+            bool? confirmResult = await DialogService.ShowMessageBox(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "No");
+            if (confirmResult == true)
+                {
+                appState.SetPaperId(_paperAuthor.PaperAuthorId);
+                PaperAuthor paperAuthor = new PaperAuthor()
+                    {
+                    PaperAuthorId = 1, //I will delete this PaperAuthor by other ids, here just to prevent error
+                    PaperId = _paperAuthor.PaperId,
+                    AuthorId = _paperAuthor.AuthorId,
+                    ZOrder = 1 //here just to prevent error
+                    };
+                bool result = await be.Delete_PaperAuthorByIdsAsync(paperAuthor);
+                //remove approval
+                appState.SetPaperId(_paperAuthor.PaperId);
+                paper.PaperTags = 2;
+                bool result2 = await be.Update_PaperAsync(paper);
+                //check ZOrders
+                int _cnt = lstPaperAuthors.Count;
+                foreach (PaperAuthor pprAut in lstPaperAuthors)
+                    {
+                    if (pprAut.ZOrder > _cnt)
+                        {
+                        Snackbar.Add($"\n\nترتيب آتورها را چک کنيد : {pprAut.AuthorNameFa} - {pprAut.AuthorNameEn}", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+                        }
+                    }
+                lstPaperAuthors.Clear();
+                lstPaperAuthors = await be.Read_PaperAuthorsAsync(_paperAuthor.PaperId);
+                StateHasChanged();
+                }
+            }
+        }
     private async Task<IEnumerable<int>> SearchAuthors (string value, CancellationToken ct)
         {
         // If nothing is typed, return all authors or a subset
