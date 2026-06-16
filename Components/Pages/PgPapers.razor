@@ -28,14 +28,14 @@ else
             @if (appState.UserRole == "Admin")
                 {
                     <MudButton Variant="Variant.Text"
-                           Color="Color.Success"
+                           Color="Color.Primary"
                            StartIcon="@Icons.Material.Filled.Person2"
                            OnClick="()=>BtnGotoAuthorsPage()"
                            Style="font-family:tahoma;margin-left:20px;margin-right:20px;">
                     جدول نويسندگان
                     </MudButton>
                     <MudButton Variant="Variant.Text"
-                           Color="Color.Primary"
+                           Color="Color.Success"
                            StartIcon="@Icons.Material.Filled.PersonAdd"
                            OnClick="()=>BtnAddNewAuthor()"
                            Style="font-family:tahoma;margin-left:20px;margin-right:20px;">
@@ -101,9 +101,10 @@ else
                                 </ItemTemplate>
                             </MudAutocomplete>
                         </div>
+                    @*
                         <div class="d-flex align-content-center align-items-center">
                         <h6 style="direction:rtl;text-align:right; margin-left:25px;">مقالات نويسندگان</h6>
-                        @* Search Papers by AuthorName From List *@
+                        // Search Papers by AuthorName From List
                         <MudTextField @ref="refSearchKeyword"
                                       @bind-Value="_keyword"
                                       OnKeyDown="HandleKey_Searchbox"
@@ -117,11 +118,14 @@ else
                                       Style="font-family:tahoma;direction:ltr;"
                                       Class="my-textfield" />
                         </div>
+                        *@
                     }
                 else if (appState.UserRole == "Author")
                     {
-                    @* B) if mode= UserAuthor *@
+                    @*
+                    //B) if mode= UserAuthor
                     <hr style="color:red" />
+                    *@
                         <div class="d-flex align-content-center align-items-center">
                             <MudButton Variant="Variant.Filled"
                                    Color="Color.Primary"
@@ -137,7 +141,7 @@ else
                     {
                     <div>undefined user ?!</div>
                     }
-                <hr style="color:red" />
+                @* <hr style="color:red" /> *@
                 @if (lstSearchedPapers.Count >= 1)
                     {
                     @* Search Results *@
@@ -611,6 +615,11 @@ else
         }
     public void BtnEditAuthor (int authorId)
         {
+        if (_authorid < 1)
+            {
+            Snackbar.Add($"\n\nنويسنده را انتخاب کنيد", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            return;
+            }
         appState.SetAuthorId(authorId);
         appState.SetCmd("editauthor");
         Navman.NavigateTo("/PgAuthor");

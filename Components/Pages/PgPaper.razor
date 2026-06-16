@@ -25,8 +25,8 @@
         @appState.Username (@appState.UserRole.ToLower())
         </MudText>
     <hr />
-    <div style="text-align:center;direction:rtl;"><h5>ويرايش مقاله</h5></div>
-        <div style="max-width:800px; margin:0 auto;">
+    <div style="text-align:center;direction:rtl;"><h5>الف - مشخصات مقاله</h5></div>
+        <div style="max-width:860px; margin:0 auto;">
             <EditForm Model="lstPaperAuthors" style="display:flex; flex-direction:column; text-align:center;">
                 <MudContainer Class="mt-2 px-0">
                     <MudCard Class="mx-0" elevation="2">
@@ -97,7 +97,7 @@
                                       Lines="2"
                                       Style="font-family: 'Segoe UI';font-size:small;" />
                         @* <hr style="color:red;" /> *@
-                            <div class="d-flex gap-5 align-content-center align-items-center">
+                            <div class="d-flex gap-5 align-content-center align-items-center" style="margin-top:40px;">
                             <MudNumericField @ref="refYearEn"
                                              @bind-Value="paper.YearEn"
                                              Label="سال ميلادي"
@@ -129,8 +129,8 @@
                                 <MudSelectItem Value="5"><span style="text-align:right;">Ar</span></MudSelectItem>
                                 </MudSelect>
                             </div>
-                        <hr style="color:red" />
-                        <h6 style="direction:rtl;text-align:right;font-size:small;color:royalblue;">منتشر کننده: ژورنال/کنفرانس/انتشارات</h6>
+                        @* <hr style="color:red" /> *@
+                        <h6 style="direction:rtl;text-align:right;font-size:small;color:royalblue;margin-top:30px;">منتشر کننده: ژورنال/کنفرانس/انتشارات</h6>
                         <MudTextField @ref="refPaperFa"
                                       @bind-Value="paper.Publisher"
                                       Label=""
@@ -446,7 +446,7 @@
                 @* 3- LIST OF PAPER-AUTHORS *@
                 else
                     {
-                    <h5>نويسندگان مقاله</h5>
+                    <h5 style="direction:rtl;">ب - نويسندگان</h5>
                     <hr style="color:darkred" />
                     @* ICON ADD-NEW *@
                         <MudButton Variant="Variant.Filled"
@@ -465,10 +465,10 @@
                           Hover="true"
                           Breakpoint="Breakpoint.Sm"
                           Elevation="3" Class="pa-2"
-                          Style="margin:0 auto;border-radius: 6px;max-width:840px;direction:rtl">
+                          Style="margin:0 auto;border-radius: 6px;max-width:960px;direction:rtl">
                         <HeaderContent>
-                        <MudTh>نام نویسنده (فا)</MudTh>
-                        <MudTh>Author Name (En)</MudTh>
+                        <MudTh>نام</MudTh>
+                        <MudTh>Name (En)</MudTh>
                         <MudTh>ترتيب</MudTh>
                         <MudTh>درصد</MudTh>
                         <MudTh>وابسته</MudTh>
@@ -487,7 +487,7 @@
                                     <div class="d-flex flex-column gap-1">
                                     <MudTextField @ref="refUsername"
                                                   @bind-Value="_Username"
-                                                  Label="user"
+                                                  Label="username"
                                                   Variant="Variant.Text"
                                                   Margin="Margin.Dense"
                                                   Autocomplete="off"
@@ -495,12 +495,12 @@
                                                   Style="color:indianred;font-family: 'Segoe UI';direction:ltr;font-size:small;" />
                                     <MudTextField @ref="refPassword"
                                                   @bind-Value="_Password"
-                                                  Label="pass"
+                                                  Label="password"
                                                   Variant="Variant.Text"
                                                   Margin="Margin.Dense"
                                                   Autocomplete="off"
                                                   Class="my-textfield"
-                                                  Style="color:indianred;font-family: 'Segoe UI';direction:ltr;font-size:small;" />
+                                                  Style="color:indianred;font-family: 'Segoe UI';direction:ltr;font-size:small;margin-bottom:15px;" />
                                         <div class="d-flex gap-2">
                                             <MudButton Variant="Variant.Outlined"
                                                    Color="Color.Primary"
@@ -597,14 +597,14 @@
                                         <MudButton Variant="Variant.Outlined"
                                                Color="Color.Primary"
                                                Size="Size.Small"
-                                               Style="font-family:Tahoma;margin-left:5px;"
+                                               Style="font-family:Tahoma;margin-left:4px;"
                                                OnClick="@(() => BtnEditPaperAuthorSpecs(paperAuthor))">
                                         ويرايش
                                         </MudButton>
                                         <MudButton Variant="Variant.Outlined"
                                                Color="Color.Secondary"
                                                Size="Size.Small"
-                                               Style="font-family:Tahoma;margin-left:5px;"
+                                               Style="font-family:Tahoma;margin-left:4px;"
                                                OnClick="@(() => BtnDeletePaperAuthor(paperAuthor))">
                                         حذف
                                         </MudButton>
@@ -613,7 +613,7 @@
                                             <MudButton Variant="Variant.Outlined"
                                                    Color="Color.Primary"
                                                    Size="Size.Small"
-                                                   Style="font-family:Tahoma;margin-left:5px;"
+                                                   Style="font-family:Tahoma;margin-left:4px;"
                                                    OnClick="@(() => BtnEditAuthorAccount(paperAuthor))">
                                             اکانت
                                             </MudButton>
@@ -827,7 +827,7 @@
             };
         bool result = await be.Create_PaperAuthorAsync(paperAuthor);
         if (result)
-        {
+            {
             //remove approval
             appState.SetPaperId(paper.PaperId);
             paper.PaperTags = 2;
@@ -838,66 +838,66 @@
             lstPaperAuthors = await be.Read_PaperAuthorsAsync(paper.PaperId);
             _cmd = "";
             StateHasChanged();
+            }
         }
-    }
     private async Task BtnEditAuthorAccount (PaperAuthor _paperAuthor)
-    {
+        {
         appState.SetPaperAuthorId(_paperAuthor.PaperAuthorId);
         account = new();
         account = await be.Read_AccountAsync(_paperAuthor.AuthorId);
         _Username = account.Username;
         _Password = account.Password;
         _cmd = "editauthoraccount";
-    }
+        }
     private async Task BtSaveAuthorAccount (PaperAuthor paperAuthor)
-    {
-        if(_Password.Trim().Length < 6)
         {
+        if (_Password.Trim().Length < 6)
+            {
             Snackbar.Add($"\n\nپسورد کوتاه يا نامعتبر", Severity.Warning);
             return;
-        }
+            }
         account.Password = _Password;
         // -- UPCREATE: update or create!
         if (account.AccountId == 0)
-        {
+            {
             account.Username = _Username;
             account.AuthorId = paperAuthor.AuthorId;
             account.AccountTags = 1; //will be an author account
             bool result = await be.Create_AccountAsync(account);
             if (result)
-            {
+                {
                 Snackbar.Add($"\n\nاکانت ايجاد شد", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
                 _cmd = "";
+                }
             }
-        }
         else
-        {
+            {
             //account.Username --> no change in edit!
             bool result = await be.Update_AccountAsync(account);
             if (result)
-            {
+                {
                 Snackbar.Add($"\n\nپسورد ذخيره شد", Severity.Info, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
 
                 _cmd = "";
+                }
             }
-        }
         StateHasChanged();
-    }
+        }
     public async Task BtnDeletePaperAuthor (PaperAuthor _paperAuthor)
-    {
+        {
         _cmd = "";
         if (lstPaperAuthors.Count == 1)
-        {
+            {
             Snackbar.Add($"\n\nتنها آتور را حذف نکنيد", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             return;
-        }
+            }
         else
-        {
+            {
             //ASK
             var message = new MarkupString($"<hr>نويسنده حذف شود؟ مطمئن هستيد؟ <br/><br/>Do you want to <span style='color:indianred'>DELETE</span>  this author?<br/><br/><div style='text-align:center'><img src='/img/icoDelete.png' width='70'/></div><br><hr>");
             bool? confirmResult = await DialogService.ShowMessageBox(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "No");
             if (confirmResult == true)
-            {
+                {
                 appState.SetPaperId(_paperAuthor.PaperAuthorId);
                 PaperAuthor paperAuthor = new PaperAuthor()
                     {
@@ -915,11 +915,11 @@
                 lstPaperAuthors.Clear();
                 lstPaperAuthors = await be.Read_PaperAuthorsAsync(_paperAuthor.PaperId);
                 StateHasChanged();
+                }
             }
         }
-    }
     public async Task BtnEditPaperAuthorSpecs (PaperAuthor _paperAuthor)
-    {
+        {
         _zOrder = _paperAuthor.ZOrder;
         _percentShare = _paperAuthor.PercentShare;
         _isStudent = _paperAuthor.IsStudent;
@@ -927,9 +927,15 @@
         _affiliated = _paperAuthor.Affiliated;
         _cmd = "editauthoespecs";
         appState.SetPaperAuthorId(_paperAuthor.PaperAuthorId);
-    }
+        }
     public async Task BtnUpdatePaperAuthorSpecs (PaperAuthor _paperAuthor)
-    {
+        {
+        if (_zOrder > lstPaperAuthors.Count)
+            {
+            Snackbar.Add($"\n\nترتيب نويسندگان", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            return;
+            }
+
         PaperAuthor pa = new PaperAuthor()
             {
             PaperAuthorId = _paperAuthor.PaperAuthorId, //to prevent error
@@ -943,26 +949,26 @@
             };
         bool result = await be.Update_PaperAuthorAsync(pa);
         if (result)
-        {
+            {
             Snackbar.Add($"\n\nثبت شد", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             lstPaperAuthors.Clear();
             lstPaperAuthors = await be.Read_PaperAuthorsAsync(paper.PaperId);
             int _totalShare = 0;
             foreach (PaperAuthor paperAuthor in lstPaperAuthors)
-            {
+                {
                 _totalShare += paperAuthor.PercentShare;
-            }
+                }
             if (_totalShare > 100)
-            {
+                {
                 Snackbar.Add($"\n\nجمع درصدها بيش از 100 هستند", Severity.Warning, opt => { opt.VisibleStateDuration = 2000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
-            }
+                }
             _cmd = "";
             StateHasChanged();
+            }
         }
-    }
     //
     private async Task<IEnumerable<int>> SearchAuthors (string value, CancellationToken ct)
-    {
+        {
         // If nothing is typed, return all authors or a subset
         if (string.IsNullOrEmpty(value))
             return lstAuthors.Select(x => x.AuthorId);
@@ -972,30 +978,30 @@
             .Where(x => x.AuthorNameEn.Contains(value, StringComparison.InvariantCultureIgnoreCase) ||
                         x.AuthorNameFa.Contains(value))
             .Select(x => x.AuthorId);
-    }
+        }
     private string GetAuthorName (int id)
-    {
+        {
         var author = lstAuthors.FirstOrDefault(a => a.AuthorId == id);
         return author != null ? $"{author.AuthorNameEn} - {author.AuthorNameFa}" : "";
-    }
+        }
     //Author
     private void BtnAddNewAuthor ()
-    {
+        {
         _cmd = "addnewauthor";
         StateHasChanged();
-    }
+        }
     private async Task BtnCreateNewAuthor ()
-    {
-        if ((author.AuthorNameFa.Length == 0) || (author.AuthorNameEn.Length == 0))
         {
+        if ((author.AuthorNameFa.Length == 0) || (author.AuthorNameEn.Length == 0))
+            {
             Snackbar.Add($"\n\nنام نويسنده جديد را وارد کنيد", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
             return;
-        }
+            }
         if (_departmentId == 0)
-        {
+            {
             Snackbar.Add($"\n\nگروه آموزشي را انتخاب کنيد", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
             return;
-        }
+            }
         author.DepartmentId = _departmentId;
         author.NationalId = 0;
         int resultId = await be.Create_AuthorAsync(author);
