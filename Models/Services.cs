@@ -289,7 +289,7 @@ namespace SuPapers.Models.Services
                     PaperNotes = reader.IsDBNull (12) ? "" : reader.GetString (12),
                     PaperTags = reader.GetInt32 (13),
                     FirstAuthorName = reader.GetString (14),
-                    Authors = new List<Author> ()
+                    Authors = new List<PaperAuthor> ()
                     });
                 }
             await cnn.CloseAsync ();
@@ -297,13 +297,14 @@ namespace SuPapers.Models.Services
                 {
                 foreach (Paper paper in _lstPapers)
                     {
-                    List<PaperAuthor> tempList = new List<PaperAuthor> ();
-                    tempList = await Read_PaperAuthorsAsync (paper.PaperId);
+                    List<PaperAuthor> _lstPaperAuthors = new List<PaperAuthor> ();
+                    _lstPaperAuthors = await Read_PaperAuthorsAsync (paper.PaperId);
+                    paper.Authors = _lstPaperAuthors;
                     }
                 }
             return _lstPapers;
             }
-        public async Task<List<Paper>> Read_PapersAsync (string mode, int id)
+        public async Task<List<Paper>> Read_PapersAsync (string mode, int id, bool _getCoAuthors)
             {
             //list of modes available in: SQLServer stored_procedures
             List<Paper> _lstPapers = new List<Paper> ();
@@ -335,14 +336,19 @@ namespace SuPapers.Models.Services
                     PaperNotes = reader.IsDBNull (12) ? "" : reader.GetString (12),
                     PaperTags = reader.GetInt32 (13),
                     FirstAuthorName = reader.GetString (14),
-                    Authors = new List<Author> ()
+                    Authors = new List<PaperAuthor> ()
                     });
                 }
             await cnn.CloseAsync ();
-            //foreach (Paper paper in _lstPapers)
-            //    {
-            //    paper.Authors = await Read_PaperAuthorsAsync (paper.PaperId);
-            //    }
+            if (_getCoAuthors)
+                {
+                foreach (Paper paper in _lstPapers)
+                    {
+                    List<PaperAuthor> _lstPaperAuthors = new List<PaperAuthor> ();
+                    _lstPaperAuthors = await Read_PaperAuthorsAsync (paper.PaperId);
+                    paper.Authors = _lstPaperAuthors;
+                    }
+                }
             return _lstPapers;
             }
         public async Task<List<Paper>> Read_PapersByAuthorKeywordAsync (string Keyword)
@@ -375,7 +381,7 @@ namespace SuPapers.Models.Services
                     PaperNotes = reader.IsDBNull (12) ? "" : reader.GetString (12),
                     PaperTags = reader.GetInt32 (13),
                     FirstAuthorName = reader.GetString (14),
-                    Authors = new List<Author> ()
+                    Authors = new List<PaperAuthor> ()
                     });
                 }
             await cnn.CloseAsync ();
@@ -412,7 +418,7 @@ namespace SuPapers.Models.Services
                     PaperNotes = reader.IsDBNull (12) ? "" : reader.GetString (12),
                     PaperTags = reader.GetInt32 (13),
                     FirstAuthorName = reader.GetString (14),
-                    Authors = new List<Author> ()
+                    Authors = new List<PaperAuthor> ()
                     });
                 }
             await cnn.CloseAsync ();
@@ -447,7 +453,7 @@ namespace SuPapers.Models.Services
                 paper.PaperNotes = reader.IsDBNull (12) ? "" : reader.GetString (12);
                 paper.PaperTags = reader.GetInt32 (13);
                 paper.FirstAuthorName = reader.GetString (14);
-                paper.Authors = new List<Author> ();
+                paper.Authors = new List<PaperAuthor> ();
                 }
             await cnn.CloseAsync ();
             return paper;

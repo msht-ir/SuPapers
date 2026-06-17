@@ -456,13 +456,13 @@ else
         if (appState.UserRole == "Admin")
             {
             int _authorId = Convert.ToInt32(appState.AuthorId);
-            lstWorkingPapers = await be.Read_PapersAsync("withAdmin", 1);
+            lstWorkingPapers = await be.Read_PapersAsync("withAdmin", 1, false);
             }
         else if (appState.UserRole == "Author")
             {
             int _authorId = Convert.ToInt32(appState.AuthorId);
-            lstWorkingPapers = await be.Read_PapersAsync("notApprovedByAuthorId", _authorId);
-            lstApprovedPapers = await be.Read_PapersAsync("approvedByAuthorId", _authorId);
+            lstWorkingPapers = await be.Read_PapersAsync("notApprovedByAuthorId", _authorId, false);
+            lstApprovedPapers = await be.Read_PapersAsync("approvedByAuthorId", _authorId, false);
             }
         StateHasChanged();
         }
@@ -595,7 +595,7 @@ else
         else
             {
             lstSearchedPapers.Clear();
-            lstSearchedPapers = await be.Read_PapersAsync("oneAuthor", _authorid);
+            lstSearchedPapers = await be.Read_PapersAsync ("oneAuthor", _authorid, false);
             StateHasChanged();
 
             }

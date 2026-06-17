@@ -120,6 +120,15 @@
                                        Style="font-family:tahoma;font-size:small;margin:30px;">
                                 گزارش براي نويسنده
                                 </MudButton>
+                                <MudItem xs="12" sm="3">
+                                    <MudSwitch @bind-Value="_ShowCoAuthors"
+                                           Color="Color.Primary"
+                                           Dense="true"
+                                           Style="font-family:Tahoma;"
+                                           title="نمايش نويسندگان همکار">
+                                    <MudText Typo="Typo.body1" Style="font-family:Tahoma;font-size:small;">نمايش نويسندگان</MudText>
+                                    </MudSwitch>
+                                </MudItem>
                             </div>
                         </MudCardContent>
                     </MudCard>
@@ -314,7 +323,6 @@
             <div class="d-flex gap-3 justify-content-center align-items-center">
             </div>
 
-
         @* SHOW REPORT -- SHOW REPORT -- SHOW REPORT -- SHOW REPORT -- SHOW REPORT -- SHOW REPORT -- SHOW REPORT -- SHOW REPORT -- SHOW REPORT -- SHOW REPORT -- SHOW REPORT *@
         @if ((_cmd == "reportforauthor") && (lstAuthorPapers.Count > 0))
             {
@@ -326,22 +334,29 @@
                 if ((@paperx.PaperLang == "Fa") || (@paperx.PaperLang == "Ar"))
                     {
                         <div style="direction:rtl;margin-bottom:15px;">
-                        <div>@((paperx.PaperTags & 1) == 0 ? "[هنوز تاييد نشده]" : "") @paperx.FirstAuthorName , @paperx.YearFa . @paperx.PaperTitleFa</div>
+                        <div>@((paperx.PaperTags & 1) == 0 ? "[تاييد نشده]" : "") @paperx.YearFa . @paperx.PaperTitleFa</div>
                         <div style="font-size:small;color:indianred;margin-right:40px;">@paperx.Publisher</div>
                         <div style="font-size:small;color:royalblue;margin-right:40px;">@paperx.Detail</div>
-                        </div>
+                        @foreach (PaperAuthor pa1 in paperx.Authors)
+                            {
+                            <div style="direction:rtl;font-size:small;margin-right:40px;">@pa1.AuthorNameFa - @pa1.AuthorNameEn</div>
+                            }
+                    </div>
                     }
                 else
                     {
                         <div style="direction:ltr;margin-bottom:15px;">
-                        <div>@((paperx.PaperTags & 1) == 0 ? "[to be approved]" : "")  @paperx.FirstAuthorName , @paperx.YearEn . @paperx.PaperTitleEn</div>
+                        <div>@((paperx.PaperTags & 1) == 0 ? "[not approved]" : "") @paperx.YearEn . @paperx.PaperTitleEn</div>
                         <div style="font-size:small;color:indianred;margin-left:40px;">@paperx.Publisher</div>
                         <div style="font-size:small;color:royalblue;margin-left:40px;">@paperx.Detail</div>
+                        @foreach (PaperAuthor pa2 in paperx.Authors)
+                            {
+                            <div style="direction:ltr;font-size:small;margin-left:40px;">@pa2.AuthorNameEn - @pa2.AuthorNameFa</div>
+                            }
                         </div>
                     }
                 }
             }
-
         @if ((_cmd == "reportforinstitute") && (lstApprovedPapers.Count > 0))
             {
             <hr />
@@ -352,17 +367,25 @@
                 if ((@paperx.PaperLang == "Fa") || (@paperx.PaperLang == "Ar"))
                     {
                         <div style="direction:rtl;margin-bottom:15px;">
-                        <div>@paperx.FirstAuthorName , @paperx.YearFa . @paperx.PaperTitleFa</div>
+                        <div>@paperx.YearFa . @paperx.PaperTitleFa</div>
                         <div style="font-size:small;color:indianred;margin-right:40px;">@paperx.Publisher</div>
                         <div style="font-size:small;color:royalblue;margin-right:40px;">@paperx.Detail</div>
+                        @foreach (PaperAuthor pa in paperx.Authors)
+                            {
+                            <div style="direction:rtl;font-size:small;margin-right:40px;">@pa.AuthorNameFa - @pa.AuthorNameEn</div>
+                            }
                         </div>
                     }
                 else
                     {
                         <div style="direction:ltr;margin-bottom:15px;">
-                        <div>@paperx.FirstAuthorName , @paperx.YearEn . @paperx.PaperTitleEn</div>
+                        <div>@paperx.YearEn . @paperx.PaperTitleEn</div>
                         <div style="font-size:small;color:indianred;margin-left:40px;">@paperx.Publisher</div>
                         <div style="font-size:small;color:royalblue;margin-left:40px;">@paperx.Detail</div>
+                        @foreach (PaperAuthor pa in paperx.Authors)
+                            {
+                            <div style="direction:ltr;font-size:small;margin-left:40px;">@pa.AuthorNameEn - @pa.AuthorNameFa</div>
+                            }
                         </div>
                     }
                 }
@@ -372,35 +395,39 @@
             <hr />
             <h3 style="direction:rtl;text-align:center;margin:30px;">آثار علمي در حال ويرايش و يا بررسي / تاييد</h3>
             <hr />
-            @foreach (Paper paper in lstWorkingPapers)
+            @foreach (Paper paperx in lstWorkingPapers)
                 {
-                if ((@paper.PaperLang == "Fa") || (@paper.PaperLang == "Ar"))
+                if ((@paperx.PaperLang == "Fa") || (@paperx.PaperLang == "Ar"))
                     {
                         <div style="direction:rtl;margin-bottom:15px;">
-                        <div>@paper.FirstAuthorName , @paper.YearFa . @paper.PaperTitleFa</div>
-                        <div style="font-size:small;color:indianred;margin-right:40px;">@paper.Publisher</div>
-                        <div style="font-size:small;color:royalblue;margin-right:40px;">@paper.Detail</div>
+                        <div>@paperx.YearFa . @paperx.PaperTitleFa</div>
+                        <div style="font-size:small;color:indianred;margin-right:40px;">@paperx.Publisher</div>
+                        <div style="font-size:small;color:royalblue;margin-right:40px;">@paperx.Detail</div>
+                        @foreach (PaperAuthor pa1 in paperx.Authors)
+                            {
+                            <div style="direction:rtl;font-size:small;margin-right:40px;">@pa1.AuthorNameFa - @pa1.AuthorNameEn</div>
+                            }
                         </div>
                     }
                 else
                     {
                         <div style="direction:ltr;margin-bottom:15px;">
-                        <div>@paper.FirstAuthorName , @paper.YearEn . @paper.PaperTitleEn</div>
-                        <div style="font-size:small;color:indianred;margin-left:40px;">@paper.Publisher</div>
-                        <div style="font-size:small;color:royalblue;margin-left:40px;">@paper.Detail</div>
+                        <div>@paperx.YearEn . @paperx.PaperTitleEn</div>
+                        <div style="font-size:small;color:indianred;margin-left:40px;">@paperx.Publisher</div>
+                        <div style="font-size:small;color:royalblue;margin-left:40px;">@paperx.Detail</div>
+                        @foreach (PaperAuthor pa2 in paperx.Authors)
+                            {
+                            <div style="direction:ltr;font-size:small;margin-left:40px;">@pa2.AuthorNameFa - @pa2.AuthorNameEn</div>
+                            }
                         </div>
                     }
                 }
-            <hr />
             }
+        <hr />
         </div>
     <br />
     <br />
     </div>
-
-
-
-
 @* FOOTER: EXIT *@
     <div class="modal-footer">
         <MudButton Variant="Variant.Text"
@@ -524,11 +551,11 @@
             {
             if (_getApprovedPapers)
                 {
-                lstAuthorPapers = await be.Read_PapersAsync("oneAuthorApproved", authorId);
+                lstAuthorPapers = await be.Read_PapersAsync("oneAuthorApproved", authorId, _ShowCoAuthors);
                 }
             else
                 {
-                lstAuthorPapers = await be.Read_PapersAsync("oneAuthor", authorId);
+                lstAuthorPapers = await be.Read_PapersAsync("oneAuthor", authorId, _ShowCoAuthors);
                 }
             StateHasChanged();
             }
@@ -605,19 +632,19 @@
                 }
             if (_getApprovedPapers)
                 {
-                lstApprovedPapers.Clear ();
+                lstApprovedPapers.Clear();
                 string sql = _whereString + " AND ((p.PaperTags & 1) = 1) ";
-                lstApprovedPapers = await be.sp_Read_PapersByInjection(sql, false);
+                lstApprovedPapers = await be.sp_Read_PapersByInjection(sql, _ShowCoAuthors);
                 }
             else
                 {
                 lstApprovedPapers.Clear();
                 string sql1 = _whereString + " AND ((p.PaperTags & 1) = 1) ";
-                lstApprovedPapers = await be.sp_Read_PapersByInjection(sql1, false);
+                lstApprovedPapers = await be.sp_Read_PapersByInjection(sql1, _ShowCoAuthors);
                 //
                 lstWorkingPapers.Clear();
                 string sql2 = _whereString + " AND ((p.PaperTags & 1) = 0) ";
-                lstWorkingPapers = await be.sp_Read_PapersByInjection(sql2, false);
+                lstWorkingPapers = await be.sp_Read_PapersByInjection(sql2, _ShowCoAuthors);
                 }
             StateHasChanged();
             }
@@ -651,9 +678,9 @@
     //EXIT
     private void BtnCancel ()
         {
-        lstApprovedPapers.Clear ();
-        lstWorkingPapers.Clear ();
-        lstAuthorPapers.Clear ();
+        lstApprovedPapers.Clear();
+        lstWorkingPapers.Clear();
+        lstAuthorPapers.Clear();
         appState.SetCmd("");
         _cmd = "";
         StateHasChanged();
