@@ -22,7 +22,7 @@ namespace SuPapers.Models.Services
             {
             if (account.Username.Length == 0 || account.Password.Length == 0)
                 {
-                return new Author();
+                return new Author ();
                 }
             Author _author = new Author ();
             string? connString = _config.GetConnectionString ("cnni");
@@ -45,7 +45,7 @@ namespace SuPapers.Models.Services
                 _author.Email = reader.GetString (6);
                 _author.AuthorTags = reader.GetInt32 (7);
                 _author.AccountTags = reader.GetInt32 (8);
-                _author.Papers = new List<Paper>();
+                _author.Papers = new List<Paper> ();
                 }
             await cnn.CloseAsync ();
             Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"login({_author.AuthorId}, {account.Username})" };
@@ -62,7 +62,7 @@ namespace SuPapers.Models.Services
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue ("@LogDateTime", logx.LogDateTime);
             cmd.Parameters.AddWithValue ("@LogString", logx.LogString);
-            int i= await cmd.ExecuteNonQueryAsync ();
+            int i = await cmd.ExecuteNonQueryAsync ();
             await cnn.CloseAsync ();
             return true;
             }
@@ -80,7 +80,7 @@ namespace SuPapers.Models.Services
             cmd.Parameters.AddWithValue ("@UserName", account.Username);
             cmd.Parameters.AddWithValue ("@Password", account.Password);
             cmd.Parameters.AddWithValue ("@AccountTags", account.AccountTags);
-            int i= await cmd.ExecuteNonQueryAsync ();
+            int i = await cmd.ExecuteNonQueryAsync ();
             await cnn.CloseAsync ();
             Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"new account created for({account.AuthorId}, {account.Username})" };
             bool result = await Create_LogAsync (_logx);
@@ -121,7 +121,7 @@ namespace SuPapers.Models.Services
             cmd.Parameters.AddWithValue ("@Password", account.Password);
             cmd.Parameters.AddWithValue ("@AccountTags", account.AccountTags);
             cmd.Parameters.AddWithValue ("@AccountId", account.AccountId);
-            int i= await cmd.ExecuteNonQueryAsync ();
+            int i = await cmd.ExecuteNonQueryAsync ();
             await cnn.CloseAsync ();
             Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"account updated({account.AuthorId}, {account.Username})" };
             bool result = await Create_LogAsync (_logx);
@@ -259,6 +259,50 @@ namespace SuPapers.Models.Services
             bool result = await Create_LogAsync (_logx);
             return i;
             }
+        public async Task<List<Paper>> sp_Read_PapersByInjection (string whereString, bool _getCoAuthors)
+            {
+            List<Paper> _lstPapers = new List<Paper> ();
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"sp_Read_PapersByInjection";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue ("@whereString", whereString);
+            SqlDataReader reader = cmd.ExecuteReader ();
+            while (await reader.ReadAsync ())
+                {
+                _lstPapers.Add (new Paper
+                    {
+                    PaperId = reader.GetInt32 (0),
+                    PaperTypeId = reader.IsDBNull (1) ? 0 : reader.GetInt32 (1),
+                    PaperFieldId = reader.IsDBNull (2) ? 0 : reader.GetInt32 (2),
+                    PaperLang = reader.IsDBNull (3) ? "" : reader.GetString (3),
+                    YearEn = reader.IsDBNull (4) ? 0 : reader.GetInt32 (4),
+                    YearFa = reader.IsDBNull (5) ? 0 : reader.GetInt32 (5),
+                    PaperTitleEn = reader.IsDBNull (6) ? "" : reader.GetString (6),
+                    PaperTitleFa = reader.IsDBNull (7) ? "" : reader.GetString (7),
+                    Publisher = reader.IsDBNull (8) ? "" : reader.GetString (8),
+                    Detail = reader.IsDBNull (9) ? "" : reader.GetString (9),
+                    DOI = reader.IsDBNull (10) ? "" : reader.GetString (10),
+                    URLx = reader.IsDBNull (11) ? "" : reader.GetString (11),
+                    PaperNotes = reader.IsDBNull (12) ? "" : reader.GetString (12),
+                    PaperTags = reader.GetInt32 (13),
+                    FirstAuthorName = reader.GetString (14),
+                    Authors = new List<Author> ()
+                    });
+                }
+            await cnn.CloseAsync ();
+            if (_getCoAuthors)
+                {
+                foreach (Paper paper in _lstPapers)
+                    {
+                    List<PaperAuthor> tempList = new List<PaperAuthor> ();
+                    tempList = await Read_PaperAuthorsAsync (paper.PaperId);
+                    }
+                }
+            return _lstPapers;
+            }
         public async Task<List<Paper>> Read_PapersAsync (string mode, int id)
             {
             //list of modes available in: SQLServer stored_procedures
@@ -337,7 +381,7 @@ namespace SuPapers.Models.Services
             await cnn.CloseAsync ();
             return _lstPapers;
             }
-        public async Task<List<Paper>> Read_PapersByYearsAsync (int yearFrom,int yearTo, bool yearFa, bool onlyApprovedPapers)
+        public async Task<List<Paper>> Read_PapersByYearsAsync (int yearFrom, int yearTo, bool yearFa, bool onlyApprovedPapers)
             {
             List<Paper> _lstPapers = new List<Paper> ();
             string? connString = _config.GetConnectionString ("cnni");

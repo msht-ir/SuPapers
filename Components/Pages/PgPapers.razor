@@ -537,7 +537,7 @@ else
             Detail = "",
             DOI = "",
             URLx = "",
-            PaperNotes = "مقاله جديد",
+            PaperNotes = "-",
             PaperTags = 2
             };
         int newPaperId = await be.Create_PaperAsync(_paper);
@@ -554,8 +554,8 @@ else
         if (result)
             {
             Snackbar.Add($"\n\nمقاله جديد افزوده شد", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
-            await FeedLists();
-            StateHasChanged();
+            _paper.PaperId = newPaperId;
+            BtnEditPaper (_paper);
             return;
             }
         //Refresh page

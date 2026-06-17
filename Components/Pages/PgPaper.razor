@@ -224,12 +224,20 @@
                                 </MudButton>
                             }
                             <MudButton Variant="Variant.Outlined"
+                                   Color="Color.Secondary"
+                                   Size="Size.Small"
+                                   StartIcon="@Icons.Material.Filled.ArrowBack"
+                                   OnClick="@(() => BtnBackToPapers())"
+                                   Style="font-family:tahoma;font-size:small;">
+                            بازگشت
+                            </MudButton>
+                            <MudButton Variant="Variant.Outlined"
                                    Color="Color.Primary"
                                    Size="Size.Small"
                                    StartIcon="@Icons.Material.Filled.Save"
                                    OnClick="@(() => BtnSavePaper())"
                                    Style="font-family:tahoma;font-size:small;">
-                            ذخيره شود
+                            تغييرات ذخيره شود
                             </MudButton>
                         </div>
                     </MudCard>
@@ -775,12 +783,43 @@
                 5 => "Ar",
                 _ => "--"
                 };
+        bool _incomplete = false;
         if (paper.PaperLang == "--")
             {
-            Snackbar.Add($"\n\nLanguage ?", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
-            return;
+            Snackbar.Add($"\n\nزبان؟", Severity.Warning, opt => { opt.VisibleStateDuration = 4000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            _incomplete = true;
             }
-        if((paper.PaperTags & 1) == 1)
+        if (paper.PaperTypeId < 1)
+            {
+            Snackbar.Add($"\n\nنوع اثر علمي؟", Severity.Warning, opt => { opt.VisibleStateDuration = 4000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            _incomplete = true;
+            }
+        if (paper.PaperFieldId < 1)
+            {
+            Snackbar.Add($"\n\nرشته؟", Severity.Warning, opt => { opt.VisibleStateDuration = 4000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            _incomplete = true;
+            }
+        if (paper.Publisher.Length < 5)
+            {
+            Snackbar.Add($"\n\nمحل انتشار؟", Severity.Warning, opt => { opt.VisibleStateDuration = 4000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            _incomplete = true;
+            }
+        if (paper.Detail.Length < 3)
+            {
+            Snackbar.Add($"\n\nشماره/جلد و صفحات؟", Severity.Warning, opt => { opt.VisibleStateDuration = 4000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            _incomplete = true;
+            }
+        if (paper.DOI.Length < 5)
+            {
+            Snackbar.Add($"\n\nDOI ?", Severity.Warning, opt => { opt.VisibleStateDuration = 4000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            _incomplete = true;
+            }
+        // if (_incomplete)
+        //     {
+        //     return;
+        //     }
+        //check saving an approved paper
+        if ((paper.PaperTags & 1) == 1)
             {
             var message = new MarkupString($"<hr>با ذخيره تغييرات مقاله از وضعيت (بررسي شده و تاييد شده) خارج مي شود. ادامه مي دهيد؟ <br/><br/>By saving changes on an approved paper, it become un-approved <span style='color:indianred'>Continue?</span>  saving changes?<br/><br/><div style='text-align:center'><img src='/img/icoInfo.png' width='70'/></div><br><hr>");
             bool? confirmResult = await DialogService.ShowMessageBox(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "No");
@@ -788,7 +827,7 @@
                 {
                 return;
                 }
-        }
+            }
         paper.PaperTypeId = _papertypeid;
         paper.PaperFieldId = _paperFieldId;
         paper.PaperTags = 2;

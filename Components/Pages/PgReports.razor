@@ -8,7 +8,7 @@
 @inject IDialogService DialogService
 
 <div style="background-color:rgb(252,252,252)">
-    @* FOOTER: EXIT *@
+    @* HEADER: EXIT *@
         <div class="modal-header">
             <MudButton Variant="Variant.Text"
                    Color="Color.Error"
@@ -34,55 +34,299 @@
         </div>
 
         <div class="d-flex gap-3 justify-content-center align-items-center">
-        </div>
-        <div class="d-flex gap-3 justify-content-center align-items-center">
         <MudText Typo="Typo.h6" Class="mb-1 fw-bold" Style="font-family:tahoma">معاونت پژوهشي دانشگاه صفاهان</MudText>
         </div>
-    <hr />
-    <br />
         <div class="d-flex gap-3 justify-content-center align-items-center m-2">
         <img src="/img/_gifWait.gif" width="100" style="margin-right:10px;" />
-        <h5>صفحه گزارشات درحال طراحي ... </h5>
         </div>
-    <br />
-    <br />
+
         <div>
-        <hr />
-        @if (lstWorkingPapers.Count > 0)
+        @if (_cmd == "reportforauthor")
             {
-            <h3>Working Papers:</h3>
-            <hr />
-            @foreach (Paper paper in lstWorkingPapers)
-                {
-                if ((@paper.PaperLang == "Fa") || (@paper.PaperLang == "Ar"))
-                    {
-                        <div style="direction:rtl;margin-bottom:15px;">
-                        <div>@paper.YearFa - @paper.PaperTitleFa</div>
-                        <div style="font-size:small;color:indianred;margin-right:40px;">@paper.Publisher</div>
-                        <div style="font-size:small;color:royalblue;margin-right:40px;">@paper.Detail</div>
-                        </div>
-                    }
-                else
-                    {
-                        <div style="direction:ltr;margin-bottom:15px;">
-                        <div>@paper.YearEn - @paper.PaperTitleEn</div>
-                        <div style="font-size:small;color:indianred;margin-left:40px;">@paper.Publisher</div>
-                        <div style="font-size:small;color:royalblue;margin-left:40px;">@paper.Detail</div>
-                        </div>
-                    }
-                }
-            <hr />
+            @* Filtering 1- Report 4 Authors -- Filtering 1- Report 4 Authors -- Filtering 1- Report 4 Authors -- Filtering 1- Report 4 Authors -- Filtering 1- Report 4 Authors -- *@
+                <MudContainer Class="mt-2 px-0">
+                    <MudCard Class="mx-0" elevation="6" Style="margin:40px;">
+                        <MudCardContent Style="background-color: rgba(250,250,250);padding:20px;">
+                            <div class="d-flex gap-3 justify-content-center align-items-center">
+                            @* YEAR *@
+                            <MudNumericField @ref="refYearFrom"
+                                             @bind-Value="_YearFrom"
+                                             Label="year from"
+                                             Variant="Variant.Text"
+                                             Margin="Margin.Dense"
+                                             Autocomplete="off"
+                                             Class="my-textfield"
+                                             Adornment="Adornment.End"
+                                             AdornmentIcon="@Icons.Material.Filled.CalendarMonth"
+                                             Style="font-family: 'Segoe UI';direction:rtl;font-size:small;margin-bottom:30px;padding-right:40px;" />
+                            <MudNumericField @ref="refYearTo"
+                                             @bind-Value="_YearTo"
+                                             Label="year to"
+                                             Variant="Variant.Text"
+                                             Margin="Margin.Dense"
+                                             Autocomplete="off"
+                                             Class="my-textfield"
+                                             Adornment="Adornment.End"
+                                             AdornmentIcon="@Icons.Material.Filled.CalendarMonth"
+                                             Style="font-family: 'Segoe UI';direction:rtl;font-size:small;margin-bottom:30px;padding-right:40px;" />
+
+                                <MudItem xs="12" sm="12">
+                                @* AUTHOR/ *@
+                                <h6 style="margin:0;text-align:right;">نويسنده</h6>
+                                    <MudAutocomplete T="int"
+                                                 Label=""
+                                                 @bind-Value="_authorId"
+                                                 SearchFunc="@SearchAuthors"
+                                                 ToStringFunc="@(authorId => GetAuthorName(authorId))"
+                                                 Variant="Variant.Text"
+                                                 Margin="Margin.Dense"
+                                                 style="direction:rtl;font-family:tahoma;text-align:right;font-size:small;color:royalblue;font-size:small;margin-bottom:30px;"
+                                                 Adornment="Adornment.Start"
+                                                 AdornmentIcon="@Icons.Material.Filled.Search">
+                                        <ItemTemplate Context="authorId">
+                                            <span style="font-family:tahoma; font-size:small; text-align:right; display:block;">
+                                            @GetAuthorName(authorId)
+                                            </span>
+                                        </ItemTemplate>
+                                    </MudAutocomplete>
+                                </MudItem>
+                            </div>
+                        @* BUTTONS *@
+                            <div class="d-flex gap-3 justify-content-center align-items-center">
+                                <MudItem xs="12" sm="3">
+                                    <MudSwitch @bind-Value="_getApprovedPapers"
+                                           Color="Color.Success"
+                                           Dense="true"
+                                           Style="font-family:Tahoma;"
+                                           title="فقط مقالات تاييد شده  را نشان بده">
+                                    <MudText Typo="Typo.body1" Style="font-family:Tahoma;font-size:small;">فقط مقالات تاييد شده</MudText>
+                                    </MudSwitch>
+                                </MudItem>
+                            </div>
+                            <div class="d-flex gap-3 justify-content-center align-items-center">
+                                <MudButton Variant="Variant.Outlined"
+                                       Color="Color.Secondary"
+                                       Size="Size.Small"
+                                       StartIcon="@Icons.Material.Filled.Cancel"
+                                       OnClick="@(() => BtnCancel())"
+                                       Style="font-family:tahoma;font-size:small;margin:30px;">
+                                انصراف
+                                </MudButton>
+                                <MudButton Variant="Variant.Outlined"
+                                       Color="Color.Primary"
+                                       Size="Size.Small"
+                                       StartIcon="@Icons.Material.Filled.Person"
+                                       OnClick="@(() => BtnReportForAuthor(_authorId))"
+                                       Style="font-family:tahoma;font-size:small;margin:30px;">
+                                گزارش براي نويسنده
+                                </MudButton>
+                            </div>
+                        </MudCardContent>
+                    </MudCard>
+                </MudContainer>
             }
-        @if (lstApprovedPapers.Count > 0)
+        else if (_cmd == "reportforinstitute")
             {
-            <h3>Approved Papers:</h3>
+            @* Filtering 1- Report 4 Institute -- Filtering 1- Report 4 Institute -- Filtering 1- Report 4 Institute -- Filtering 1- Report 4 Institute -- *@
+                <MudContainer Class="mt-2 px-0">
+                    <MudCard Class="mx-0" elevation="6" Style="margin:40px;">
+                        <MudCardContent Style="background-color: rgba(250,250,250);padding:20px;">
+                            <div class="d-flex gap-3 justify-content-center align-content-center align-items-center">
+                            @* Language *@
+                                <MudSelect T="int"
+                                       @ref="refPaperLang"
+                                       Label=""
+                                       Value="_paperlang"
+                                       ValueChanged="OnPaperLangChanged"
+                                       Class="w-auto my-select"
+                                       Variant="Variant.Text"
+                                       Margin="Margin.Dense"
+                                       Adornment="Adornment.Start"
+                                       AdornmentIcon="@Icons.Material.Filled.Language"
+                                       Style="text-align:right;color:royalblue;width:90px;font-size:small;min-width:90px;">
+                                <MudSelectItem Value="0"><span style="text-align:right;">Select</span></MudSelectItem>
+                                <MudSelectItem Value="1"><span style="text-align:right;">Fa</span></MudSelectItem>
+                                <MudSelectItem Value="2"><span style="text-align:right;">En</span></MudSelectItem>
+                                <MudSelectItem Value="3"><span style="text-align:right;">Fr</span></MudSelectItem>
+                                <MudSelectItem Value="4"><span style="text-align:right;">Gr</span></MudSelectItem>
+                                <MudSelectItem Value="5"><span style="text-align:right;">Ar</span></MudSelectItem>
+                                </MudSelect>
+                            <h6 style="direction:rtl; text-align:right; margin: 0; white-space: nowrap;font-size:small;padding-top:0px;padding-bottom:0px;color:royalblue;">زبان اثر علمي</h6>
+                            @* YEAR *@
+                            <MudNumericField @ref="refYearTo"
+                                             @bind-Value="_YearTo"
+                                             Label="year to"
+                                             Variant="Variant.Text"
+                                             Margin="Margin.Dense"
+                                             Autocomplete="off"
+                                             Class="my-textfield"
+                                             Adornment="Adornment.End"
+                                             AdornmentIcon="@Icons.Material.Filled.CalendarMonth"
+                                             Style="font-family: 'Segoe UI';direction:rtl;font-size:small;margin-bottom:30px;padding-right:40px;" />
+                            <h6 style="direction:rtl; text-align:right; margin: 0; white-space: nowrap;font-size:small;padding-top:0px;padding-bottom:0px;color:royalblue;">تا سال</h6>
+                            <MudNumericField @ref="refYearFrom"
+                                             @bind-Value="_YearFrom"
+                                             Label="year from"
+                                             Variant="Variant.Text"
+                                             Margin="Margin.Dense"
+                                             Autocomplete="off"
+                                             Class="my-textfield"
+                                             Adornment="Adornment.End"
+                                             AdornmentIcon="@Icons.Material.Filled.CalendarMonth"
+                                             Style="font-family: 'Segoe UI';direction:rtl;font-size:small;margin-bottom:30px;padding-right:40px;" />
+                            <h6 style="direction:rtl; text-align:right; margin: 0; white-space: nowrap;font-size:small;padding-top:0px;padding-bottom:0px;color:royalblue;">از سال</h6>
+                            </div>
+                        <br />
+                            <div class="d-flex gap-3 justify-content-center align-items-center">
+                            @* PaperType *@
+                                <MudSelect T="int"
+                                       @ref="refPaperTypes"
+                                       Label=""
+                                       Value="_paperTypeId"
+                                       ValueChanged="OnPaperTypeChanged"
+                                       Class="my-select"
+                                       Variant="Variant.Text"
+                                       Margin="Margin.Dense"
+                                       Style="color:royalblue; font-size:small; text-align:right">
+                                <MudSelectItem Value="0"><span style="text-align:right;">Select</span></MudSelectItem>
+                                @foreach (var papertype in lstPaperTypes)
+                                    {
+                                        <MudSelectItem Style="text-align:right;" Value="@papertype.PaperTypeId">
+                                        <span style="font-family:tahoma;text-align:right;font-size:small;">@papertype.PaperTypeFa</span>
+                                        </MudSelectItem>
+                                    }
+                                </MudSelect>
+                            <h6 style="direction:rtl; text-align:right; margin: 0; white-space: nowrap;font-size:small;padding-top:0px;padding-bottom:0px;color:royalblue;">نوع اثر علمي</h6>
+                            @* PaperType CAT *@
+                                <MudSelect T="int"
+                                       @ref="refPaperCats"
+                                       Label=""
+                                       Value="_paperCatId"
+                                       ValueChanged="OnPaperCatChanged"
+                                       Class="my-select"
+                                       Variant="Variant.Text"
+                                       Margin="Margin.Dense"
+                                       Style="color:royalblue; font-size:small; text-align:right">
+                                <MudSelectItem Value="0"><span style="text-align:right;">Select</span></MudSelectItem>
+                                    <MudSelectItem Style="text-align:right;" Value="1">
+                                    <span style="font-family:tahoma;text-align:right;font-size:small;">کتاب</span>
+                                    </MudSelectItem>
+                                    <MudSelectItem Style="text-align:right;" Value="2">
+                                    <span style="font-family:tahoma;text-align:right;font-size:small;">مقاله</span>
+                                    </MudSelectItem>
+                                    <MudSelectItem Style="text-align:right;" Value="3">
+                                    <span style="font-family:tahoma;text-align:right;font-size:small;">کنفرانس</span>
+                                    </MudSelectItem>
+                                </MudSelect>
+                            <h6 style="direction:rtl; text-align:right; margin: 0; white-space: nowrap;font-size:small;padding-top:0px;padding-bottom:0px;color:royalblue;">نوع اثر علمي</h6>
+                            @* PaperField *@
+                                <MudSelect T="int"
+                                       @ref="refPaperFields"
+                                       Label=""
+                                       Value="_paperFieldId"
+                                       ValueChanged="OnPaperFieldChanged"
+                                       Class="my-select"
+                                       Variant="Variant.Text"
+                                       Margin="Margin.Dense"
+                                       Style="color:royalblue; font-size:small; text-align:right">
+                                <MudSelectItem Value="0"><span style="text-align:right;">Select</span></MudSelectItem>
+                                @foreach (var paperfield in lstPaperFields)
+                                    {
+                                        <MudSelectItem Style="text-align:right;" Value="@paperfield.PaperFieldId">
+                                        <span style="font-family:tahoma;text-align:right;font-size:small;">@paperfield.PaperFieldFa</span>
+                                        </MudSelectItem>
+                                    }
+                                </MudSelect>
+                            <h6 style="direction:rtl; text-align:right; margin: 0; white-space: nowrap;font-size:small;padding-top:0px;padding-bottom:0px;color:royalblue;">رشته</h6>
+                            </div>
+                        <br />
+                            <div class="d-flex gap-3 justify-content-center align-items-center">
+                                <MudItem xs="12" sm="3">
+                                    <MudSwitch @bind-Value="_getApprovedPapers"
+                                           Color="Color.Success"
+                                           Dense="true"
+                                           Style="font-family:Tahoma;"
+                                           title="فقط مقالات تاييد شده  را نشان بده">
+                                    <MudText Typo="Typo.body1" Style="font-family:Tahoma;font-size:small;">فقط مقالات تاييد شده</MudText>
+                                    </MudSwitch>
+                                </MudItem>
+                                <MudItem xs="12" sm="3">
+                                    <MudSwitch @bind-Value="_ShowCoAuthors"
+                                           Color="Color.Primary"
+                                           Dense="true"
+                                           Style="font-family:Tahoma;"
+                                           title="نمايش نويسندگان همکار">
+                                    <MudText Typo="Typo.body1" Style="font-family:Tahoma;font-size:small;">نمايش نويسندگان</MudText>
+                                    </MudSwitch>
+                                </MudItem>
+                            </div>
+                        @* BUTTONS *@
+                        <hr />
+                            <div class="d-flex gap-3 justify-content-center align-items-center">
+                                <MudButton Variant="Variant.Outlined"
+                                       Color="Color.Secondary"
+                                       Size="Size.Small"
+                                       StartIcon="@Icons.Material.Filled.Cancel"
+                                       OnClick="@(() => BtnCancel())"
+                                       Style="font-family:tahoma;font-size:small;margin:30px;">
+                                انصراف
+                                </MudButton>
+                                <MudButton Variant="Variant.Outlined"
+                                       Color="Color.Primary"
+                                       Size="Size.Small"
+                                       StartIcon="@Icons.Material.Filled.Person"
+                                       OnClick="@(() => BtnReportForInstitute())"
+                                       Style="font-family:tahoma;font-size:small;margin:30px;">
+                                گزارش براي امور پژوهشي
+                                </MudButton>
+                            </div>
+                        </MudCardContent>
+                    </MudCard>
+                </MudContainer>
+
+            }
+        else
+            {
+                <div class="d-flex gap-3 justify-content-center align-items-center">
+                    <MudButton Variant="Variant.Outlined"
+                           Color="Color.Primary"
+                           Size="Size.Small"
+                           StartIcon="@Icons.Material.Filled.Person"
+                           OnClick="@(() => BtnChooseReportType("reportforauthor"))"
+                           Style="font-family:tahoma;font-size:small;">
+                    گزارش براي نويسنده
+                    </MudButton>
+                    <MudButton Variant="Variant.Outlined"
+                           Color="Color.Primary"
+                           Size="Size.Small"
+                           StartIcon="@Icons.Material.Filled.Home"
+                           OnClick="@(() => BtnChooseReportType("reportforinstitute"))"
+                           Style="font-family:tahoma;font-size:small;">
+                    گزارش براي امور پژوهشي
+                    </MudButton>
+                </div>
+            }
+        @* Select Report Columns *@
+            <div class="d-flex gap-3 justify-content-center align-items-center">
+            </div>
+
+        @* Set Sort Order inResults *@
+            <div class="d-flex gap-3 justify-content-center align-items-center">
+            </div>
+
+
+        @* SHOW REPORT -- SHOW REPORT -- SHOW REPORT -- SHOW REPORT -- SHOW REPORT -- SHOW REPORT -- SHOW REPORT -- SHOW REPORT -- SHOW REPORT -- SHOW REPORT -- SHOW REPORT *@
+        @if ((_cmd == "reportforauthor") && (lstAuthorPapers.Count > 0))
+            {
             <hr />
-            @foreach (Paper paperx in lstApprovedPapers)
+            <h3 style="direction:rtl;text-align:center;margin:30px;">آثار علمي نويسنده</h3>
+            <hr />
+            @foreach (Paper paperx in lstAuthorPapers)
                 {
                 if ((@paperx.PaperLang == "Fa") || (@paperx.PaperLang == "Ar"))
                     {
                         <div style="direction:rtl;margin-bottom:15px;">
-                        <div>@paperx.YearFa - @paperx.PaperTitleFa</div>
+                        <div>@((paperx.PaperTags & 1) == 0 ? "[هنوز تاييد نشده]" : "") @paperx.FirstAuthorName , @paperx.YearFa . @paperx.PaperTitleFa</div>
                         <div style="font-size:small;color:indianred;margin-right:40px;">@paperx.Publisher</div>
                         <div style="font-size:small;color:royalblue;margin-right:40px;">@paperx.Detail</div>
                         </div>
@@ -90,12 +334,64 @@
                 else
                     {
                         <div style="direction:ltr;margin-bottom:15px;">
-                        <div>@paperx.YearEn - @paperx.PaperTitleEn</div>
+                        <div>@((paperx.PaperTags & 1) == 0 ? "[to be approved]" : "")  @paperx.FirstAuthorName , @paperx.YearEn . @paperx.PaperTitleEn</div>
                         <div style="font-size:small;color:indianred;margin-left:40px;">@paperx.Publisher</div>
                         <div style="font-size:small;color:royalblue;margin-left:40px;">@paperx.Detail</div>
                         </div>
                     }
                 }
+            }
+
+        @if ((_cmd == "reportforinstitute") && (lstApprovedPapers.Count > 0))
+            {
+            <hr />
+            <h3 style="direction:rtl;text-align:center;margin:30px;">آثار علمي تاييد شده</h3>
+            <hr />
+            @foreach (Paper paperx in lstApprovedPapers)
+                {
+                if ((@paperx.PaperLang == "Fa") || (@paperx.PaperLang == "Ar"))
+                    {
+                        <div style="direction:rtl;margin-bottom:15px;">
+                        <div>@paperx.FirstAuthorName , @paperx.YearFa . @paperx.PaperTitleFa</div>
+                        <div style="font-size:small;color:indianred;margin-right:40px;">@paperx.Publisher</div>
+                        <div style="font-size:small;color:royalblue;margin-right:40px;">@paperx.Detail</div>
+                        </div>
+                    }
+                else
+                    {
+                        <div style="direction:ltr;margin-bottom:15px;">
+                        <div>@paperx.FirstAuthorName , @paperx.YearEn . @paperx.PaperTitleEn</div>
+                        <div style="font-size:small;color:indianred;margin-left:40px;">@paperx.Publisher</div>
+                        <div style="font-size:small;color:royalblue;margin-left:40px;">@paperx.Detail</div>
+                        </div>
+                    }
+                }
+            }
+        @if ((_cmd == "reportforinstitute") && (lstWorkingPapers.Count > 0))
+            {
+            <hr />
+            <h3 style="direction:rtl;text-align:center;margin:30px;">آثار علمي در حال ويرايش و يا بررسي / تاييد</h3>
+            <hr />
+            @foreach (Paper paper in lstWorkingPapers)
+                {
+                if ((@paper.PaperLang == "Fa") || (@paper.PaperLang == "Ar"))
+                    {
+                        <div style="direction:rtl;margin-bottom:15px;">
+                        <div>@paper.FirstAuthorName , @paper.YearFa . @paper.PaperTitleFa</div>
+                        <div style="font-size:small;color:indianred;margin-right:40px;">@paper.Publisher</div>
+                        <div style="font-size:small;color:royalblue;margin-right:40px;">@paper.Detail</div>
+                        </div>
+                    }
+                else
+                    {
+                        <div style="direction:ltr;margin-bottom:15px;">
+                        <div>@paper.FirstAuthorName , @paper.YearEn . @paper.PaperTitleEn</div>
+                        <div style="font-size:small;color:indianred;margin-left:40px;">@paper.Publisher</div>
+                        <div style="font-size:small;color:royalblue;margin-left:40px;">@paper.Detail</div>
+                        </div>
+                    }
+                }
+            <hr />
             }
         </div>
     <br />
@@ -124,10 +420,30 @@
     </div>
 
 @code {
-    private string _cmd = "";
+    private MudNumericField<int> refYearFrom;
+    private MudNumericField<int> refYearTo;
+    private MudSelect<int> refPaperCats;
+    private MudSelect<int> refPaperTypes;
+    private MudSelect<int> refPaperFields;
+    private MudSelect<int> refPaperLang;
     private Paper paper = new Paper();
+    private List<Author> lstAuthors = new();
+    private List<Paper> lstAuthorPapers = new List<Paper>();
     private List<Paper> lstWorkingPapers = new List<Paper>();
     private List<Paper> lstApprovedPapers = new List<Paper>();
+    private List<PaperType> lstPaperTypes = new();
+    private List<PaperField> lstPaperFields = new();
+    int _YearFrom = 1404;
+    int _YearTo = 1405;
+    int _authorId = 0;
+    bool _getApprovedPapers = false;
+    bool _ShowCoAuthors = false;
+    int _paperFieldId = 0;
+    int _paperCatId = 0;
+    int _paperTypeId = 0;
+    private int _paperlang = 0;
+
+    private string _cmd = "";
     private bool _firstRender = true;
 
     //LifeCycleEvents
@@ -164,15 +480,184 @@
         appState.OnChange -= TriggerRender;
         }
     //Methods
+    private void BtnChooseReportType (string reportType)
+        {
+        _cmd = reportType;
+        }
+    private string GetAuthorName (int id)
+        {
+        var author = lstAuthors.FirstOrDefault(a => a.AuthorId == id);
+        return author != null ? $"{author.AuthorNameEn} - {author.AuthorNameFa}" : "";
+        }
+    private async Task<IEnumerable<int>> SearchAuthors (string value, CancellationToken ct)
+        {
+        // If nothing is typed, return all authors or a subset
+        if (string.IsNullOrEmpty(value))
+            return lstAuthors.Select(x => x.AuthorId);
+
+        // Filter the list
+        return lstAuthors
+            .Where(x => x.AuthorNameEn.Contains(value, StringComparison.InvariantCultureIgnoreCase) ||
+                        x.AuthorNameFa.Contains(value))
+            .Select(x => x.AuthorId);
+        }
     private async Task ReadPapers ()
         {
         int _authorId = Convert.ToInt32(appState.AuthorId);
-        lstWorkingPapers = await be.Read_PapersAsync("notApproved", 1);
-        lstApprovedPapers = await be.Read_PapersAsync("approved", 0);
+        //Get Authors
+        lstAuthors.Clear();
+        lstAuthors = await be.Read_AuthorsAsync();
+        lstPaperTypes.Clear();
+        lstPaperTypes = await be.Read_PaperTypesAsync();
+        lstPaperFields.Clear();
+        lstPaperFields = await be.Read_PaperFieldsAsync();
         StateHasChanged();
+        }
+    private async Task BtnReportForAuthor (int authorId)
+        {
+        if (authorId == 0)
+            {
+            Snackbar.Add($"\n\nانتخاب نويسنده", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            return;
+            }
+        else
+            {
+            if (_getApprovedPapers)
+                {
+                lstAuthorPapers = await be.Read_PapersAsync("oneAuthorApproved", authorId);
+                }
+            else
+                {
+                lstAuthorPapers = await be.Read_PapersAsync("oneAuthor", authorId);
+                }
+            StateHasChanged();
+            }
+        }
+    private async Task BtnReportForInstitute ()
+        {
+        lstApprovedPapers.Clear();
+        lstWorkingPapers.Clear();
+        if ((_YearFrom == 0) || (_YearTo == 0))
+            {
+            Snackbar.Add($"\n\nاز سال ؟ - - - تا سال؟", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            return;
+            }
+        else
+            {
+            string _whereString = "";
+            if ((_YearTo > 2010) && (_YearFrom <= _YearTo))
+                {
+                _whereString += $" ((p.YearEn >= {_YearFrom}) AND (p.YearEn <= {_YearTo})) ";
+                }
+            else if ((_YearTo < 1450) && (_YearFrom <= _YearTo))
+                {
+                _whereString += $" ((p.YearFa >= {_YearFrom}) AND (p.YearFa <= {_YearTo})) ";
+                }
+            else
+                {
+                Snackbar.Add($"\n\nسال شروع و پايان را درست وارد کنيد", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+                return;
+                }
+            if (_paperlang != 0)
+                {
+                string _paperlangString = _paperlang switch
+                    {
+                        1 => "Fa",
+                        2 => "En",
+                        3 => "Fr",
+                        4 => "Gr",
+                        5 => "Ar"
+                        };
+
+                _whereString += $" AND (p.PaperLang='{_paperlangString}') ";
+                }
+            if (_paperFieldId != 0)
+                {
+                _whereString += $" AND (p.PaperFieldId={_paperFieldId}) ";
+                }
+            if (_paperCatId != 0)
+                {
+                switch (_paperCatId)
+                    {
+                    case 1:
+                            {
+                            //books
+                            _whereString += $" AND (p.PaperTypeId IN (12,13,14,15,16)) ";
+                            break;
+                            }
+                    case 2:
+                            {
+                            //papers
+                            _whereString += $" AND (p.PaperTypeId IN (1,2,3)) ";
+                            break;
+                            }
+                    case 3:
+                            {
+                            //conferences
+                            _whereString += $" AND (p.PaperTypeId IN (4,5,6,7,8,9,10,11)) ";
+                            break;
+                            }
+                    }
+                }
+            if (_paperTypeId != 0)
+                {
+                _whereString += $" AND (p.PaperTyprId={_paperTypeId}) ";
+                }
+            if (_getApprovedPapers)
+                {
+                lstApprovedPapers.Clear ();
+                string sql = _whereString + " AND ((p.PaperTags & 1) = 1) ";
+                lstApprovedPapers = await be.sp_Read_PapersByInjection(sql, false);
+                }
+            else
+                {
+                lstApprovedPapers.Clear();
+                string sql1 = _whereString + " AND ((p.PaperTags & 1) = 1) ";
+                lstApprovedPapers = await be.sp_Read_PapersByInjection(sql1, false);
+                //
+                lstWorkingPapers.Clear();
+                string sql2 = _whereString + " AND ((p.PaperTags & 1) = 0) ";
+                lstWorkingPapers = await be.sp_Read_PapersByInjection(sql2, false);
+                }
+            StateHasChanged();
+            }
+        }
+
+    //On Changed
+    private async Task OnPaperCatChanged (int newValue)
+        {
+        _paperCatId = newValue;
+        StateHasChanged();
+        }
+    private async Task OnPaperTypeChanged (int newValue)
+        {
+        _paperTypeId = newValue;
+        StateHasChanged();
+        //await refUser.FocusAsync();
+        }
+    private async Task OnPaperFieldChanged (int newValue)
+        {
+        _paperFieldId = newValue;
+        StateHasChanged();
+        //await refUser.FocusAsync();
+        }
+    private async Task OnPaperLangChanged (int newValue)
+        {
+        _paperlang = newValue;
+        StateHasChanged();
+        //await refUser.FocusAsync();
         }
 
     //EXIT
+    private void BtnCancel ()
+        {
+        lstApprovedPapers.Clear ();
+        lstWorkingPapers.Clear ();
+        lstAuthorPapers.Clear ();
+        appState.SetCmd("");
+        _cmd = "";
+        StateHasChanged();
+        }
     private void BtnBackToPapers ()
         {
         appState.SetCmd("");
