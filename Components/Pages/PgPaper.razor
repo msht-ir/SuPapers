@@ -780,6 +780,15 @@
             Snackbar.Add($"\n\nLanguage ?", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             return;
             }
+        if((paper.PaperTags & 1) == 1)
+            {
+            var message = new MarkupString($"<hr>با ذخيره تغييرات مقاله از وضعيت (بررسي شده و تاييد شده) خارج مي شود. ادامه مي دهيد؟ <br/><br/>By saving changes on an approved paper, it become un-approved <span style='color:indianred'>Continue?</span>  saving changes?<br/><br/><div style='text-align:center'><img src='/img/icoInfo.png' width='70'/></div><br><hr>");
+            bool? confirmResult = await DialogService.ShowMessageBox(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "No");
+            if (confirmResult != true)
+                {
+                return;
+                }
+        }
         paper.PaperTypeId = _papertypeid;
         paper.PaperFieldId = _paperFieldId;
         paper.PaperTags = 2;

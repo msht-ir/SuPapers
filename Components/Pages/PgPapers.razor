@@ -141,7 +141,7 @@ else
                                 }
                             else if ((@context.PaperTags & 1) == 1)
                                 {
-                                <MudTd DataLabel="Year" Style="color:darkgreen">@context.YearEn<br />OK</MudTd>
+                                <MudTd DataLabel="Year" Style="color:darkgreen">@context.YearEn<br />تاييد شده</MudTd>
                                 }
                                 <MudTd DataLabel="Paper">
                                 @(string.IsNullOrWhiteSpace(context.PaperTitleEn) ? context.PaperTitleFa : context.PaperTitleEn)
@@ -170,16 +170,19 @@ else
                                         @* ارسال *@
                                         </MudButton>
                                     }
-                                <br />
-                                <br />
-                                    <MudButton Variant="Variant.Outlined"
-                                           Color="Color.Primary"
-                                           Size="Size.Small"
-                                           StartIcon="@Icons.Material.Filled.Approval"
-                                           OnClick="@(() => BtnApprovePaper(context))"
-                                           Style="font-family:tahoma;font-size:small;">
-                                    @* تاييد *@
-                                    </MudButton>
+                                @if ((@context.PaperTags & 1) == 0)
+                                    {
+                                    <br />
+                                    <br />
+                                        <MudButton Variant="Variant.Outlined"
+                                               Color="Color.Primary"
+                                               Size="Size.Small"
+                                               StartIcon="@Icons.Material.Filled.Approval"
+                                               OnClick="@(() => BtnApprovePaper(context))"
+                                               Style="font-family:tahoma;font-size:small;">
+                                        @* تاييد *@
+                                        </MudButton>
+                                    }
                                 </MudTd>
                             </RowTemplate>
                         </MudTable>
@@ -269,7 +272,7 @@ else
                                                    OnClick="@(() => BtnShowUnderApprovalProcessMessage(context))"
                                                    Title="مقاله در حال بررسي توسط ادمين"
                                                    Style="font-family:tahoma;font-size:small;">
-                                            @* حذف شود *@
+                                            @* اديف شود *@
                                             </MudButton>
                                         }
                                     }
@@ -333,10 +336,10 @@ else
                                 </MudTd>
                             <MudTd DataLabel="Author">@context.FirstAuthorName</MudTd>
                                 <MudTd DataLabel="Action">
-                                    <MudButton Variant="Variant.Filled"
-                                           Color="Color.Primary"
+                                    <MudButton Variant="Variant.Outlined"
+                                           Color="Color.Success"
                                            Size="Size.Small"
-                                           StartIcon="@Icons.Material.Filled.Edit"
+                                           StartIcon="@Icons.Material.Filled.RemoveRedEye"
                                            OnClick="@(() => BtnEditPaper(context))"
                                            Style="font-family:tahoma;font-size:small;">
                                     @* ویرایش *@

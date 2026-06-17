@@ -48,50 +48,55 @@
     <br />
         <div>
         <hr />
-        <h3>Working Papers:</h3>
-        <hr />
-        @foreach (Paper paper in lstWorkingPapers)
+        @if (lstWorkingPapers.Count > 0)
             {
-            if ((@paper.PaperLang == "Fa") || (@paper.PaperLang == "Ar"))
+            <h3>Working Papers:</h3>
+            <hr />
+            @foreach (Paper paper in lstWorkingPapers)
                 {
-                    <div style="direction:rtl;margin-bottom:15px;">
-                    <div>@paper.YearFa - @paper.PaperTitleFa</div>
-                    <div style="font-size:small;color:indianred;margin-right:40px;">@paper.Publisher</div>
-                    <div style="font-size:small;color:royalblue;margin-right:40px;">@paper.Detail</div>
-                    </div>
+                if ((@paper.PaperLang == "Fa") || (@paper.PaperLang == "Ar"))
+                    {
+                        <div style="direction:rtl;margin-bottom:15px;">
+                        <div>@paper.YearFa - @paper.PaperTitleFa</div>
+                        <div style="font-size:small;color:indianred;margin-right:40px;">@paper.Publisher</div>
+                        <div style="font-size:small;color:royalblue;margin-right:40px;">@paper.Detail</div>
+                        </div>
+                    }
+                else
+                    {
+                        <div style="direction:ltr;margin-bottom:15px;">
+                        <div>@paper.YearEn - @paper.PaperTitleEn</div>
+                        <div style="font-size:small;color:indianred;margin-left:40px;">@paper.Publisher</div>
+                        <div style="font-size:small;color:royalblue;margin-left:40px;">@paper.Detail</div>
+                        </div>
+                    }
                 }
-            else
+            <hr />
+            }
+        @if (lstApprovedPapers.Count > 0)
+            {
+            <h3>Approved Papers:</h3>
+            <hr />
+            @foreach (Paper paperx in lstApprovedPapers)
                 {
-                    <div style="direction:ltr;margin-bottom:15px;">
-                    <div>@paper.YearEn - @paper.PaperTitleEn</div>
-                    <div style="font-size:small;color:indianred;margin-left:40px;">@paper.Publisher</div>
-                    <div style="font-size:small;color:royalblue;margin-left:40px;">@paper.Detail</div>
-                    </div>
+                if ((@paperx.PaperLang == "Fa") || (@paperx.PaperLang == "Ar"))
+                    {
+                        <div style="direction:rtl;margin-bottom:15px;">
+                        <div>@paperx.YearFa - @paperx.PaperTitleFa</div>
+                        <div style="font-size:small;color:indianred;margin-right:40px;">@paperx.Publisher</div>
+                        <div style="font-size:small;color:royalblue;margin-right:40px;">@paperx.Detail</div>
+                        </div>
+                    }
+                else
+                    {
+                        <div style="direction:ltr;margin-bottom:15px;">
+                        <div>@paperx.YearEn - @paperx.PaperTitleEn</div>
+                        <div style="font-size:small;color:indianred;margin-left:40px;">@paperx.Publisher</div>
+                        <div style="font-size:small;color:royalblue;margin-left:40px;">@paperx.Detail</div>
+                        </div>
+                    }
                 }
             }
-        <hr />
-        <h3>Approved Papers:</h3>
-        <hr />
-        @foreach (Paper paperx in lstApprovedPapers)
-            {
-            if ((@paperx.PaperLang == "Fa") || (@paperx.PaperLang == "Ar"))
-                {
-                    <div style="direction:rtl;margin-bottom:15px;">
-                    <div>@paper.YearFa - @paper.PaperTitleFa</div>
-                    <div style="font-size:small;color:indianred;margin-right:40px;">@paperx.Publisher</div>
-                    <div style="font-size:small;color:royalblue;margin-right:40px;">@paperx.Detail</div>
-                    </div>
-                }
-            else
-                {
-                    <div style="direction:ltr;margin-bottom:15px;">
-                    <div>@paper.YearEn - @paper.PaperTitleEn</div>
-                    <div style="font-size:small;color:indianred;margin-left:40px;">@paperx.Publisher</div>
-                    <div style="font-size:small;color:royalblue;margin-left:40px;">@paperx.Detail</div>
-                    </div>
-                }
-            }
-
         </div>
     <br />
     <br />
@@ -162,7 +167,7 @@
     private async Task ReadPapers ()
         {
         int _authorId = Convert.ToInt32(appState.AuthorId);
-        lstWorkingPapers = await be.Read_PapersAsync("withAdmin", 1);
+        lstWorkingPapers = await be.Read_PapersAsync("notApproved", 1);
         lstApprovedPapers = await be.Read_PapersAsync("approved", 0);
         StateHasChanged();
         }
