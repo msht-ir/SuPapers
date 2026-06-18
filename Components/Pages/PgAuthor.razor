@@ -150,12 +150,12 @@ else
                                            StartIcon="@Icons.Material.Filled.Save"
                                            OnClick="@(() => BtnSaveAuthor())"
                                            Style="font-family:tahoma;margin:15px; padding-left:30px;">
-                                    ذخيره
+                                    ذخيره مشخصات نويسنده
                                     </MudButton>
                                 <br />
                                 <br />
                                 </div>
-                            @if (_cmd == "editauthoraccount")
+                            @if ((_cmd == "editauthoraccount") || (_cmd == "editauthor"))
                                 {
                                 <hr />
                                 <h6 style="text-align:center; color:indianred;font-weight:bold;margin-top:45px;margin-bottom:25px;">اکانت نويسنده</h6>
@@ -274,7 +274,8 @@ else
             _Mobile = author.Mobile;
             _Email = author.Email;
             _AuthorTags = author.AuthorTags;
-            _cmd = "editauthor";
+            // _cmd = "editauthor";
+            _cmd = "editauthoraccount";
             }
         else
             {

@@ -18,11 +18,18 @@
             خروج از سامانه
             </MudButton>
             <MudButton Variant="Variant.Text"
-                   StartIcon="@Icons.Material.Filled.FolderOpen"
+                   StartIcon="@Icons.Material.Filled.ArrowBack"
                    Color="Color.Primary"
                    OnClick="@BtnBackToPapers"
                    Style="font-family:Tahoma;">
-            بازگشت به لیست مقالات
+            لیست مقالات
+            </MudButton>
+            <MudButton Variant="Variant.Text"
+                   StartIcon="@Icons.Material.Filled.ArrowBack"
+                   Color="Color.Success"
+                   OnClick="@BtnBackToAuthors"
+                   Style="font-family:Tahoma;">
+            لیست نويسندگان
             </MudButton>
             <MudButton Variant="Variant.Text"
                    Color="Color.Dark"
@@ -37,7 +44,7 @@
         <MudText Typo="Typo.h6" Class="mb-1 fw-bold" Style="font-family:tahoma">معاونت پژوهشي دانشگاه صفاهان</MudText>
         </div>
         <div class="d-flex gap-3 justify-content-center align-items-center m-2">
-        <img src="/img/_gifWait.gif" width="100" style="margin-right:10px;" />
+        @* <img src="/img/_gifWait.gif" width="100" style="margin-right:10px;" /> *@
         </div>
 
         <div>
@@ -93,17 +100,6 @@
                             </div>
                         @* BUTTONS *@
                             <div class="d-flex gap-3 justify-content-center align-items-center">
-                                <MudItem xs="12" sm="3">
-                                    <MudSwitch @bind-Value="_getApprovedPapers"
-                                           Color="Color.Success"
-                                           Dense="true"
-                                           Style="font-family:Tahoma;"
-                                           title="فقط مقالات تاييد شده  را نشان بده">
-                                    <MudText Typo="Typo.body1" Style="font-family:Tahoma;font-size:small;">فقط مقالات تاييد شده</MudText>
-                                    </MudSwitch>
-                                </MudItem>
-                            </div>
-                            <div class="d-flex gap-3 justify-content-center align-items-center">
                                 <MudButton Variant="Variant.Outlined"
                                        Color="Color.Secondary"
                                        Size="Size.Small"
@@ -120,6 +116,15 @@
                                        Style="font-family:tahoma;font-size:small;margin:30px;">
                                 گزارش براي نويسنده
                                 </MudButton>
+                                <MudItem xs="12" sm="3">
+                                    <MudSwitch @bind-Value="_getApprovedPapers"
+                                           Color="Color.Success"
+                                           Dense="true"
+                                           Style="font-family:Tahoma;"
+                                           title="فقط مقالات تاييد شده  را نشان بده">
+                                    <MudText Typo="Typo.body1" Style="font-family:Tahoma;font-size:small;">فقط مقالات تاييد شده</MudText>
+                                    </MudSwitch>
+                                </MudItem>
                                 <MudItem xs="12" sm="3">
                                     <MudSwitch @bind-Value="_ShowCoAuthors"
                                            Color="Color.Primary"
@@ -250,6 +255,26 @@
                             </div>
                         <br />
                             <div class="d-flex gap-3 justify-content-center align-items-center">
+                            </div>
+                        @* BUTTONS *@
+                        <hr style="color:indianred"/>
+                            <div class="d-flex gap-3 justify-content-center align-items-center">
+                                <MudButton Variant="Variant.Outlined"
+                                       Color="Color.Secondary"
+                                       Size="Size.Small"
+                                       StartIcon="@Icons.Material.Filled.Cancel"
+                                       OnClick="@(() => BtnCancel())"
+                                       Style="font-family:tahoma;font-size:small;margin:30px;">
+                                انصراف
+                                </MudButton>
+                                <MudButton Variant="Variant.Outlined"
+                                       Color="Color.Primary"
+                                       Size="Size.Small"
+                                       StartIcon="@Icons.Material.Filled.Person"
+                                       OnClick="@(() => BtnReportForInstitute())"
+                                       Style="font-family:tahoma;font-size:small;margin:30px;">
+                                گزارش براي امور پژوهشي
+                                </MudButton>
                                 <MudItem xs="12" sm="3">
                                     <MudSwitch @bind-Value="_getApprovedPapers"
                                            Color="Color.Success"
@@ -268,26 +293,6 @@
                                     <MudText Typo="Typo.body1" Style="font-family:Tahoma;font-size:small;">نمايش نويسندگان</MudText>
                                     </MudSwitch>
                                 </MudItem>
-                            </div>
-                        @* BUTTONS *@
-                        <hr />
-                            <div class="d-flex gap-3 justify-content-center align-items-center">
-                                <MudButton Variant="Variant.Outlined"
-                                       Color="Color.Secondary"
-                                       Size="Size.Small"
-                                       StartIcon="@Icons.Material.Filled.Cancel"
-                                       OnClick="@(() => BtnCancel())"
-                                       Style="font-family:tahoma;font-size:small;margin:30px;">
-                                انصراف
-                                </MudButton>
-                                <MudButton Variant="Variant.Outlined"
-                                       Color="Color.Primary"
-                                       Size="Size.Small"
-                                       StartIcon="@Icons.Material.Filled.Person"
-                                       OnClick="@(() => BtnReportForInstitute())"
-                                       Style="font-family:tahoma;font-size:small;margin:30px;">
-                                گزارش براي امور پژوهشي
-                                </MudButton>
                             </div>
                         </MudCardContent>
                     </MudCard>
@@ -341,7 +346,7 @@
                             {
                             <div style="direction:rtl;font-size:small;margin-right:40px;">@pa1.AuthorNameFa - @pa1.AuthorNameEn</div>
                             }
-                    </div>
+                        </div>
                     }
                 else
                     {
@@ -417,7 +422,7 @@
                         <div style="font-size:small;color:royalblue;margin-left:40px;">@paperx.Detail</div>
                         @foreach (PaperAuthor pa2 in paperx.Authors)
                             {
-                            <div style="direction:ltr;font-size:small;margin-left:40px;">@pa2.AuthorNameFa - @pa2.AuthorNameEn</div>
+                            <div style="direction:ltr;font-size:small;margin-left:40px;">@pa2.AuthorNameEn - @pa2.AuthorNameFa</div>
                             }
                         </div>
                     }
@@ -435,7 +440,7 @@
                Color="Color.Primary"
                OnClick="@BtnBackToPapers"
                Style="font-family:Tahoma;">
-        بازگشت به لیست مقالات
+        لیست مقالات
         </MudButton>
         <MudButton Variant="Variant.Text"
                Color="Color.Error"
@@ -485,6 +490,13 @@
         else
             {
             await ReadPapers();
+            if (appState.Cmd == "ReportAuthorPapers")
+                {
+                _cmd = "reportforauthor";
+                _YearFrom = 2010;
+                _YearTo = DateTime.Now.Year;
+                await BtnReportForAuthor(Convert.ToInt32(appState.AuthorId));
+                }
             }
         }
     protected override async Task OnAfterRenderAsync (bool firstRender)
@@ -628,7 +640,7 @@
                 }
             if (_paperTypeId != 0)
                 {
-                _whereString += $" AND (p.PaperTyprId={_paperTypeId}) ";
+                _whereString += $" AND (p.PaperTypeId={_paperTypeId}) ";
                 }
             if (_getApprovedPapers)
                 {
@@ -684,6 +696,11 @@
         appState.SetCmd("");
         _cmd = "";
         StateHasChanged();
+        }
+    private void BtnBackToAuthors ()
+        {
+        appState.SetCmd("");
+        Navman.NavigateTo("/pgAuthors");
         }
     private void BtnBackToPapers ()
         {

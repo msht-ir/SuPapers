@@ -69,7 +69,7 @@
                                         <MudSelect T="int"
                                                @ref="refPaperTypes"
                                                Label=""
-                                               Value="_papertypeid"
+                                               Value="_paperTypeId"
                                                ValueChanged="OnPaperTypeChanged"
                                                Class="my-select"
                                                Variant="Variant.Text"
@@ -689,7 +689,7 @@
     private string _Username = "";
     private string _Password = "";
     private int _paperlang = 0;
-    private int _papertypeid = 0;
+    private int _paperTypeId = 0;
     private int _paperFieldId = 0;
     private int _authorId = 0;
     private int _percentShare = 100;
@@ -739,7 +739,7 @@
     private async Task ReadPaper ()
         {
         _paperFieldId = 0;
-        _papertypeid = 0;
+        _paperTypeId = 0;
         //Get Paper Data
         paper = await be.Read_PaperAsync(Convert.ToInt32(appState.PaperId));
         _paperlang = 0;
@@ -769,7 +769,7 @@
         lstPaperFields = await be.Read_PaperFieldsAsync();
         //Set Ids
         _paperFieldId = string.IsNullOrEmpty(paper.PaperFieldId.ToString()) ? 0 : paper.PaperFieldId;
-        _papertypeid = paper.PaperTypeId;
+        _paperTypeId = paper.PaperTypeId;
 
         }
     private async Task BtnSavePaper ()
@@ -789,12 +789,12 @@
             Snackbar.Add($"\n\nزبان؟", Severity.Warning, opt => { opt.VisibleStateDuration = 4000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             _incomplete = true;
             }
-        if (paper.PaperTypeId < 1)
+        if (_paperTypeId < 1)
             {
             Snackbar.Add($"\n\nنوع اثر علمي؟", Severity.Warning, opt => { opt.VisibleStateDuration = 4000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             _incomplete = true;
             }
-        if (paper.PaperFieldId < 1)
+        if (_paperFieldId < 1)
             {
             Snackbar.Add($"\n\nرشته؟", Severity.Warning, opt => { opt.VisibleStateDuration = 4000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             _incomplete = true;
@@ -828,7 +828,7 @@
                 return;
                 }
             }
-        paper.PaperTypeId = _papertypeid;
+        paper.PaperTypeId = _paperTypeId;
         paper.PaperFieldId = _paperFieldId;
         paper.PaperTags = 2;
         bool result = await be.Update_PaperAsync(paper);
@@ -1128,7 +1128,7 @@
         }
     private async Task OnPaperTypeChanged (int newValue)
         {
-        _papertypeid = newValue;
+        _paperTypeId = newValue;
         StateHasChanged();
         //await refUser.FocusAsync();
         }

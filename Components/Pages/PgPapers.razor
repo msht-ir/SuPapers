@@ -269,7 +269,7 @@ else
                                                    Color="Color.Info"
                                                    Size="Size.Small"
                                                    StartIcon="@Icons.Material.Filled.QuestionAnswer"
-                                                   OnClick="@(() => BtnShowUnderApprovalProcessMessage(context))"
+                                                   OnClick="@(() => BtnRetractSubmittedPaper(context))"
                                                    Title="مقاله در حال بررسي توسط ادمين"
                                                    Style="font-family:tahoma;font-size:small;">
                                             @* اديف شود *@
@@ -511,13 +511,18 @@ else
     public async Task BtnApprovePaper (Paper paper)
         {
         appState.SetPaperId(paper.PaperId);
-        paper.PaperTags = 3;
-        bool result = await be.Update_PaperAsync(paper);
-        if (result)
+        var message = new MarkupString($"<hr>اثر علمي ارسالي را تاييد مي کنيد؟<div style='text-align:center;margin:20px;'><img src='/img/_gifWait.gif' width='180'/></div><br><hr>");
+        bool? confirmResult = await DialogService.ShowMessageBox(title: "تاييد آثار علمي", markupMessage: message, yesText: "Yes", cancelText: "No");
+        if (confirmResult == true)
             {
-            Snackbar.Add($"\n\nتاييد شد", Severity.Info, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
-            await FeedLists();
-            StateHasChanged();
+            paper.PaperTags = 3;
+            bool result = await be.Update_PaperAsync(paper);
+            if (result)
+                {
+                Snackbar.Add($"\n\nتاييد شد", Severity.Info, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+                await FeedLists();
+                StateHasChanged();
+                }
             }
         }
     //Author Buttons
@@ -555,7 +560,7 @@ else
             {
             Snackbar.Add($"\n\nمقاله جديد افزوده شد", Severity.Success, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             _paper.PaperId = newPaperId;
-            BtnEditPaper (_paper);
+            BtnEditPaper(_paper);
             return;
             }
         //Refresh page
@@ -595,7 +600,7 @@ else
         else
             {
             lstSearchedPapers.Clear();
-            lstSearchedPapers = await be.Read_PapersAsync ("oneAuthor", _authorid, false);
+            lstSearchedPapers = await be.Read_PapersAsync("oneAuthor", _authorid, false);
             StateHasChanged();
 
             }
@@ -632,7 +637,7 @@ else
         appState.SetCmd("editauthor");
         Navman.NavigateTo("/PgAuthor");
         }
-    private async Task BtnShowUnderApprovalProcessMessage (Paper paper)
+    private async Task BtnRetractSubmittedPaper (Paper paper)
         {
         Snackbar.Add($"\n\nدرحال بررسي توسط ادمين", Severity.Info, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
         var message = new MarkupString($"<hr>مقاله ارسالي به ادمين را پس مي گيريد؟<div style='text-align:center;margin:20px;'><img src='/img/_gifWait.gif' width='180'/></div><br><hr>");

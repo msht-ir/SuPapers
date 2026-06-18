@@ -257,7 +257,10 @@ else
         }
     private void BtnReportAuthorPapers (int authorId)
         {
-        Snackbar.Add($"\n\nاين ويژگي هنوز ايجاد نشده است", Severity.Info, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+        appState.SetCmd ("ReportAuthorPapers");
+        appState.SetAuthorId (authorId);
+        Navman.NavigateTo ("/PgReports");
+        // Snackbar.Add($"\n\nاين ويژگي هنوز ايجاد نشده است", Severity.Info, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
         }
     private void BtnGotoReports ()
         {
