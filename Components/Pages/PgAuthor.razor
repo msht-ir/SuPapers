@@ -34,7 +34,7 @@ else
         <hr />
             <MudContainer MaxWidth="MaxWidth.Medium" Class="mt-8">
             @* ADD / EDIT AUTHOR *@
-                <div style="text-align:center;">
+                <div style="text-align:center;direction:rtl;background-color:ghostwhite;padding:5px;margin-top:10px;margin-bottom:10px;">
                 @if (_cmd == "addnewauthor")
                     {
                     <h6>ايجاد نويسنده جديد</h6>
@@ -48,7 +48,6 @@ else
                     <h5>-</h5>
                     }
                 </div>
-            <br />
                 <MudContainer Class="mt-1 px-0" Style="max-width:700px;">
                     <MudCard Class="mx-0" elevation="2">
                         <div>
@@ -269,19 +268,18 @@ else
             string [] namePartsEn = !string.IsNullOrWhiteSpace(author.AuthorNameEn) ? author.AuthorNameEn.Split(new [] { ", " }, StringSplitOptions.None) : Array.Empty<string>();
             _AuthorFirstnameEn = namePartsEn.Length > 0 ? namePartsEn [0] : string.Empty;
             _AuthorLastnameEn = namePartsEn.Length > 1 ? namePartsEn [1] : string.Empty;
-
             _NationalId = author.NationalId;
             _Mobile = author.Mobile;
             _Email = author.Email;
             _AuthorTags = author.AuthorTags;
-            // _cmd = "editauthor";
-            _cmd = "editauthoraccount";
+            _cmd = "editauthor";
+            //read account --if exists
+            AddNewAuthorAccount ();
             }
         else
             {
             _cmd = "addnewauthor";
             }
-        _cmd = appState.Cmd ?? "";
         _hasFetched = true;
         }
     protected override async Task OnAfterRenderAsync (bool firstRender)
@@ -314,7 +312,7 @@ else
         {
         _AuthorFullnameEn = (_AuthorLastnameEn + ", " + _AuthorFirstnameEn).Trim();
         _AuthorFullnameFa = (_AuthorLastnameFa + "، " + _AuthorFirstnameFa).Trim();
-        if ((_AuthorFullnameFa.Length < 3) || (_AuthorFullnameEn.Length < 3))
+        if ((_AuthorFullnameFa.Length < 7) || (_AuthorFullnameEn.Length < 7))
             {
             Snackbar.Add($"\n\nنام نويسنده را وارد کنيد", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
             return;
@@ -340,7 +338,7 @@ else
                 Snackbar.Add($"\n\nنويسنده جديد ايجاد شد", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
                 appState.SetCmd("");
                 author.AuthorId = resultId;
-                BtnEditAuthorAccount();
+                AddNewAuthorAccount();
                 }
             }
         else if (_cmd == "editauthor")
@@ -357,19 +355,19 @@ else
                 {
                 Snackbar.Add($"\n\nتغييرات ذخيره شد", Severity.Success); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
                 appState.SetCmd("");
-                BtnEditAuthorAccount();
+                AddNewAuthorAccount();
                 }
             }
         }
     //account
-    private async Task BtnEditAuthorAccount ()
+    private async Task AddNewAuthorAccount ()
         {
         Snackbar.Add($"\n\nاکانت نويسنده را ايجاد / ويرايش  کنيد", Severity.Info); //Severity.Warning .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
         account = new();
         account = await be.Read_AccountAsync(author.AuthorId);
         _Username = account.Username;
-        _Password = account.Password;
-        _cmd = "editauthoraccount";
+        _Password = account.Password;        
+        // _cmd = "editauthoraccount";
         StateHasChanged();
         }
     private async Task BtSaveAuthorAccount (int authorId)
@@ -433,14 +431,6 @@ else
     //Exit
     private void BtnExit ()
         {
-        appState.SetCmd("");
-        if (appState.UserRole == "Admin")
-            {
-            Navman.NavigateTo("/PgAuthors");
-            }
-        else
-            {
-            Navman.NavigateTo("/PgPapers");
-            }
+        Navman.NavigateTo(appState.ReturnPage);
         }
     }

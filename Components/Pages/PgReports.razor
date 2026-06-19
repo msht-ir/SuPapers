@@ -257,7 +257,7 @@
                             <div class="d-flex gap-3 justify-content-center align-items-center">
                             </div>
                         @* BUTTONS *@
-                        <hr style="color:indianred"/>
+                        <hr style="color:indianred" />
                             <div class="d-flex gap-3 justify-content-center align-items-center">
                                 <MudButton Variant="Variant.Outlined"
                                        Color="Color.Secondary"
@@ -332,7 +332,9 @@
         @if ((_cmd == "reportforauthor") && (lstAuthorPapers.Count > 0))
             {
             <hr />
-            <h3 style="direction:rtl;text-align:center;margin:30px;">آثار علمي نويسنده</h3>
+                <div style="text-align:center;direction:rtl;background-color:ghostwhite;">
+                <h3 style="direction:rtl;text-align:center;margin:30px;">آثار علمي نويسنده</h3>
+                </div>
             <hr />
             @foreach (Paper paperx in lstAuthorPapers)
                 {
@@ -365,7 +367,9 @@
         @if ((_cmd == "reportforinstitute") && (lstApprovedPapers.Count > 0))
             {
             <hr />
-            <h3 style="direction:rtl;text-align:center;margin:30px;">آثار علمي تاييد شده</h3>
+                <div style="text-align:center;direction:rtl;background-color:ghostwhite;padding:5px;margin-top:10px;margin-bottom:10px;">
+                <h3 style="direction:rtl;text-align:center;">آثار علمي تاييد شده</h3>
+                </div>
             <hr />
             @foreach (Paper paperx in lstApprovedPapers)
                 {
@@ -398,7 +402,9 @@
         @if ((_cmd == "reportforinstitute") && (lstWorkingPapers.Count > 0))
             {
             <hr />
-            <h3 style="direction:rtl;text-align:center;margin:30px;">آثار علمي در حال ويرايش و يا بررسي / تاييد</h3>
+                <div style="text-align:center;direction:rtl;background-color:ghostwhite;padding:5px;margin-top:10px;margin-bottom:10px;">
+                <h3 style="direction:rtl;text-align:center;">آثار علمي در حال ويرايش و يا بررسي / تاييد</h3>
+                </div>
             <hr />
             @foreach (Paper paperx in lstWorkingPapers)
                 {
@@ -495,7 +501,7 @@
                 _cmd = "reportforauthor";
                 _YearFrom = 2010;
                 _YearTo = DateTime.Now.Year;
-                await BtnReportForAuthor(Convert.ToInt32(appState.AuthorId));
+                await BtnReportForAuthor(Convert.ToInt32(appState.UserAuthorId));
                 }
             }
         }

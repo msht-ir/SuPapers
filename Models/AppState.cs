@@ -24,6 +24,8 @@
         //Author
         public int? AuthorId { get; private set; } = 0;
         public void SetAuthorId (int _AuthorId) { AuthorId = _AuthorId; OnChange?.Invoke (); }
+        public int? UserAuthorId { get; private set; } = 0; //Id of the user (author) that has loggedIn
+        public void SetUserAuthorId (int _UserAuthorId) { UserAuthorId = _UserAuthorId; OnChange?.Invoke (); }
         public int? PaperAuthorId { get; private set; } = 0;
         public void SetPaperAuthorId (int _PaperAuthorId) { PaperAuthorId = _PaperAuthorId; OnChange?.Invoke (); }
         //Paper

@@ -56,8 +56,6 @@ else
                      Class="mb-4"
                      Style="text-align:center;font-family:tahoma;">
                 <img src="/img/icoauthors.png" width="60" />
-                <br />
-                نويسندگان
                 </MudText>
                 <div class="d-flex align-content-center align-items-center">
                     <MudAutocomplete T="int"
@@ -227,8 +225,8 @@ else
     //Author Buttons
     private async Task BtnAddNewAuthor ()
         {
-        appState.SetAuthorId(0);
-        appState.SetCmd("addnewauthor");
+        appState.SetAuthorId (0);              //signal to PgAuthor: this is for new-author not edit-author
+        appState.SetReturnPage ("/PgAuthors"); //keep return point
         Navman.NavigateTo("/PgAuthor");
         }
     public void BtnEditAuthor (int authorId)

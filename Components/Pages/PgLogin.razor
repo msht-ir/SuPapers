@@ -108,6 +108,7 @@
             appState.SetUsername(account.Username);
             appState.SetPassword(account.Password);
             appState.SetAuthorId(author.AuthorId);
+            appState.SetUserAuthorId(author.AuthorId); //keep the Id of the author that has loggedIn
             //navigate
             await Task.Delay(1);
             if ((author.AccountTags & 2) == 2)
