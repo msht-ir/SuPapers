@@ -1,8 +1,13 @@
+using OfficeOpenXml;
 using SuPapers.Components;
 using SuPapers.Models;
 using SuPapers.Models.Services;
 using MudBlazor.Services;
+
 var builder = WebApplication.CreateBuilder (args);
+// Set EPPlus license context (required)
+ExcelPackage.License.SetNonCommercialPersonal ("Majid Sharifitehrani");
+
 // Add services to the container.
 builder.Services.AddRazorComponents ().AddInteractiveServerComponents ();
 builder.Services.AddScoped<AppState> ();
@@ -13,7 +18,6 @@ builder.Services.AddHttpClient<Services> (client =>
     {
         //var baseAddress = builder.Configuration["BaseAddress"] ?? "http://localhost:5232";  //local server: for Linux (http ONLY)
         var baseAddress = builder.Configuration ["BaseAddress"] ?? "https://localhost:7139";  //local server: for Windows
-        //var baseAddress = builder.Configuration["BaseAddress"] ?? "https://v.msht.ir";      //remote server: [-].msht.ir
         client.BaseAddress = new Uri (baseAddress);
         client.Timeout = TimeSpan.FromSeconds (120);
     });

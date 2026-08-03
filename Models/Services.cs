@@ -1,10 +1,16 @@
-﻿using DocumentFormat.OpenXml.Bibliography;
+﻿using ClosedXML.Excel;
+using DocumentFormat.OpenXml.Bibliography;
 using DocumentFormat.OpenXml.Office2021.PowerPoint.Comment;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.Data.SqlClient;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
 using System.Data;
 using System.Reflection;
+using Utilities;
 using static MudBlazor.CategoryTypes;
+using Colors = QuestPDF.Helpers.Colors;
 
 namespace SuPapers.Models.Services
     {
@@ -686,6 +692,260 @@ namespace SuPapers.Models.Services
             return lstPaperFields;
             }
         #endregion
+        #region Export as Excel/PDF
+        public byte [] GenerateExcel<T> (List<T> data, string sheetName = "Papers")
+            {
+            using var wb = new XLWorkbook ();
+            var ws = wb.Worksheets.Add (sheetName);
+            var properties = typeof (T).GetProperties ();
+            //add headers
+            for (int i = 3; i < properties.Length - 2; i++)
+                {
+                ws.Cell (1, i - 2).Value = properties [i].Name;
+                ws.Cell (1, i - 2).Style.Font.Bold = true;
+                ws.Cell (1, i - 2).Style.Fill.BackgroundColor = XLColor.LightBlue;
+                }
+            //add rows
+            for (int row = 0; row < data.Count; row++)
+                {
+                for (int col = 3; col < properties.Length - 2; col++)
+                    {
+                    var value = properties [col].GetValue (data [row]);
+                    ws.Cell (row + 2, col - 2).Value = value?.ToString () ?? "";
+                    }
+                }
+            //auto-fit
+            ws.Columns ().AdjustToContents ();
+            using var stream = new MemoryStream ();
+            wb.SaveAs (stream);
+            return stream.ToArray ();
+            }
+        public byte [] GeneratePdf<T> (List<T> data, string title = "Report")
+            {
+            QuestPDF.Settings.License = LicenseType.Community;
+            var properties = typeof (T).GetProperties ();
+            var document = Document.Create (container =>
+            {
+                container.Page (page =>
+                {
+                    page.Size (PageSizes.A4);
+                    page.Margin (1, Unit.Centimetre);
+                    page.PageColor (Colors.White);
+                    page.DefaultTextStyle (x => x.FontSize (10));
+                    page.Header ().Element (compose => ComposeHeader (compose, title));              //header
+                    page.Content ().Element (compose => ComposeContent (compose, data, properties)); //body
+                    page.Footer ().Element (ComposeFooter);                                          //footer
+                });
+            });
+            return document.GeneratePdf ();
+            }
+        private void ComposeHeader (IContainer container, string title)
+            {
+            container.Row (row =>
+            {
+                row.RelativeItem ().Column (column =>
+                {
+                    column.Item ().Text (title).FontSize (20).Bold ().FontColor (Colors.Blue.Darken2);
+                    column.Item ().Text ($"{DateTime.Now:yyyy-MM-dd HH:mm}").FontSize (9).FontColor (Colors.Grey.Darken1);
+                });
+            });
+            }
+        private void ComposeContent<T> (IContainer container, List<T> data, System.Reflection.PropertyInfo [] properties)
+            {
+            container.PaddingVertical (10).Column (column =>
+            {
+                column.Spacing (10); //space between cards
 
+                foreach (var item in data)
+                    {
+                    column.Item ().Element (cardContainer => CardStyle (cardContainer, item, properties));
+                    }
+            });
+            }
+        private void CardStyle (IContainer container, object item, System.Reflection.PropertyInfo [] properties)
+            {
+            container
+                .Border (1)
+                .BorderColor (Colors.Grey.Lighten2)
+                .Background (Colors.White)
+                .Padding (12)
+                .Column (column =>
+                {
+                    column.Spacing (8);
+                    //title section
+                    var titleProp = properties.FirstOrDefault (p => p.Name == "FirstAuthorName");
+                    if (titleProp != null)
+                        {
+                        column.Item ().Text (titleProp.GetValue (item)?.ToString () ?? "No Title")
+                            .FontSize (16).Bold ().FontColor (Colors.Blue.Darken3);
+                        }
+                    //details section
+                    // flag to track if we already handled the Year row
+                    bool yearRowHandled = false;
+                    foreach (var prop in properties)
+                        {
+                        // skip some columns
+                        if (new [] { "PaperId", "PaperTypeId", "PaperFieldId", "PaperNotes", "Authors", "PaperTags", "FirstAuthorName", "YearFa" }.Contains (prop.Name))
+                            continue;
+                        var value = prop.GetValue (item)?.ToString ();
+                        if (string.IsNullOrWhiteSpace (value))
+                            continue;
+                        // --- SPECIAL HANDLING FOR THE SINGLE LINE (YEARS) ---
+                        if ((prop.Name == "YearEn" || prop.Name == "YearFa") && !yearRowHandled)
+                            {
+                            yearRowHandled = true; // Ensure we only do this once
+                            column.Item ().Row (row =>
+                            {
+                                //get both values
+                                var yearEn = properties.FirstOrDefault (p => p.Name == "YearEn")?.GetValue (item)?.ToString ();
+                                var yearFa = properties.FirstOrDefault (p => p.Name == "YearFa")?.GetValue (item)?.ToString ();
+                                // add YearEn
+                                if (!string.IsNullOrWhiteSpace (yearEn))
+                                    {
+                                    row.RelativeItem ().Text (text => {
+                                        text.Span ("Year En: ").FontSize (9).Italic ();
+                                        text.Span (yearEn).FontSize (9);
+                                    });
+                                    }
+                                //separator/spacer
+                                row.ConstantItem (10);
+                                // add YearFa
+                                if (!string.IsNullOrWhiteSpace (yearFa))
+                                    {
+                                    row.RelativeItem ().Text (text => {
+                                        text.Span ("Year Fa: ").FontSize (9).Italic ();
+                                        text.Span (yearFa).FontSize (9);
+                                    });
+                                    }
+                            });
+                            continue; //move to next property in the loop
+                            }
+                        // --- STANDARD HANDLING FOR OTHER PROPERTIES ---
+                        column.Item ().Text (text =>
+                        {
+                            switch (prop.Name)
+                                {
+                                case "PaperTitleFa":
+                                    column.Item ()
+                                        .AlignRight () // This forces the "block" to the right side of the card
+                                        .Text (text =>
+                                        {
+                                            text.Span (value)
+                                                .FontSize (12)
+                                                .FontColor (Colors.Red.Darken3)
+                                                .DirectionFromRightToLeft (); // This handles character ordering
+                                        });
+                                    break;
+                                case "PaperTitleEn":
+                                    text.Span (value).FontSize (12).FontColor (Colors.Red.Darken3).DirectionFromLeftToRight ();
+                                    break;
+
+                                case "PaperLang":
+                                    text.Span ("Lang: ").FontSize (9).Bold ();
+                                    text.Span (value).FontSize (9);
+                                    break;
+
+                                case "Publisher":
+                                    text.Span (value).FontSize (9).FontColor (Colors.Green.Darken3);
+                                    break;
+
+                                case "DOI":
+                                    text.Span ("DOI: ").FontSize (8).SemiBold ();
+                                    text.Span (value).FontSize (8).FontColor (Colors.Blue.Lighten1);
+                                    break;
+
+                                case "Detail":
+                                    text.Span (value).FontSize (8).FontColor (Colors.Blue.Lighten1);
+                                    break;
+
+                                case "URLx":
+                                    text.Span ("Url: ").FontSize (10).Bold ();
+                                    text.Span (value).FontSize (10);
+                                    break;
+
+                                default:
+                                    text.Span ($"{prop.Name}: ").FontSize (10).SemiBold ();
+                                    text.Span (value).FontSize (10);
+                                    break;
+                                }
+                        });
+                        }
+                });
+            }
+        private void ComposeFooter (IContainer container)
+            {
+            container.AlignCenter ().Text (x =>
+            {
+                x.Span ("صفحه ");
+                x.CurrentPageNumber ();
+                x.Span (" از ");
+                x.TotalPages ();
+            });
+            }
+        #endregion
+        #region Save PaperAttachment to DB
+        public async Task<int> Create_PaperAttachmentAsync (PaperAttachment _pa)
+            {
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"sp_Create_PaperAttachment";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue ("@PaperId", _pa.PaperId);
+            cmd.Parameters.AddWithValue ("@UploadByAccountId", _pa.UploadByAccountId);
+            cmd.Parameters.AddWithValue ("@PaperAttachmentType", _pa.PaperAttachmentType);
+            cmd.Parameters.AddWithValue ("@PaperAttachmentFileName", _pa.PaperAttachmentFileName);
+            cmd.Parameters.AddWithValue ("@PaperAttachmentContent", _pa.PaperAttachmentContent);
+            cmd.Parameters.AddWithValue ("@PaperAttachmentUploadDateTime", _pa.PaperAttachmentUploadDateTime);
+            int i = await cmd.ExecuteNonQueryAsync ();
+            await cnn.CloseAsync ();
+            Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"paperAttacment created({_pa.PaperId}, {_pa.UploadByAccountId})" };
+            bool result = await Create_LogAsync (_logx);
+            return i;
+            }
+        public async Task<List<PaperAttachment>> Read_PaperAttachmentsAsync (int paperId)
+            {
+            List<PaperAttachment> lstPaperAttachments = new List<PaperAttachment> ();
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"sp_Read_PaperAttachments";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue ("@paperId", paperId);
+            SqlDataReader reader = cmd.ExecuteReader ();
+            while (await reader.ReadAsync ())
+                {
+                lstPaperAttachments.Add (new PaperAttachment
+                    {
+                    PaperAttachmentId = reader.GetInt32 (0),
+                    PaperId = reader.GetInt32 (1),
+                    UploadByAccountId = reader.GetInt32 (2),
+                    PaperAttachmentType = reader.GetString (3),
+                    PaperAttachmentFileName = reader.GetString (4),
+                    PaperAttachmentContent = null, //this column is not retrieved intentially (data traffic)
+                    PaperAttachmentUploadDateTime = reader.GetDateTimeOffset (5)
+                    });
+                }
+            await cnn.CloseAsync ();
+            return lstPaperAttachments;
+            }
+        public async Task<bool> Delete_PaperAttachmentAsync (int _paId)
+            {
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"sp_Delete_PaperAttachment";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue ("@PaperAttachmentId", _paId);
+            int i = await cmd.ExecuteNonQueryAsync ();
+            await cnn.CloseAsync ();
+            Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"paperAttacment deleted({_paId}" };
+            bool result = await Create_LogAsync (_logx);
+            return true;
+            }
+        #endregion
         }
     }

@@ -6,8 +6,10 @@
 @inject ISnackbar Snackbar
 @inject Services be
 @inject IDialogService DialogService
+@using ClosedXML.Excel;
+@inject IJSRuntime JS
 
-<div style="background-color:rgb(252,252,252)">
+    <div style="background-color:rgb(252,252,252)">
     @* HEADER: EXIT *@
         <div class="modal-header">
             <MudButton Variant="Variant.Text"
@@ -58,7 +60,7 @@
                             @* YEAR *@
                             <MudNumericField @ref="refYearFrom"
                                              @bind-Value="_YearFrom"
-                                             Label="year from"
+                                             Label=""
                                              Variant="Variant.Text"
                                              Margin="Margin.Dense"
                                              Autocomplete="off"
@@ -68,7 +70,7 @@
                                              Style="font-family: 'Segoe UI';direction:rtl;font-size:small;margin-bottom:30px;padding-right:40px;" />
                             <MudNumericField @ref="refYearTo"
                                              @bind-Value="_YearTo"
-                                             Label="year to"
+                                             Label=""
                                              Variant="Variant.Text"
                                              Margin="Margin.Dense"
                                              Autocomplete="off"
@@ -169,7 +171,7 @@
                             @* YEAR *@
                             <MudNumericField @ref="refYearTo"
                                              @bind-Value="_YearTo"
-                                             Label="year to"
+                                             Label=""
                                              Variant="Variant.Text"
                                              Margin="Margin.Dense"
                                              Autocomplete="off"
@@ -180,7 +182,7 @@
                             <h6 style="direction:rtl; text-align:right; margin: 0; white-space: nowrap;font-size:small;padding-top:0px;padding-bottom:0px;color:royalblue;">تا سال</h6>
                             <MudNumericField @ref="refYearFrom"
                                              @bind-Value="_YearFrom"
-                                             Label="year from"
+                                             Label=""
                                              Variant="Variant.Text"
                                              Margin="Margin.Dense"
                                              Autocomplete="off"
@@ -335,6 +337,23 @@
                 <div style="text-align:center;direction:rtl;background-color:ghostwhite;">
                 <h3 style="direction:rtl;text-align:center;margin:30px;">آثار علمي نويسنده</h3>
                 </div>
+                <div class="modal-footer d-flex gap-3 justify-content-center align-items-center">
+                    <MudButton Variant="Variant.Text"
+                           StartIcon="@Icons.Material.Filled.DownloadForOffline"
+                           Color="Color.Primary"
+                           OnClick="()=>Export2PDF(lstAuthorPapers)"
+                           Style="font-family:Tahoma;margin:15px;">
+                    PDF
+                    </MudButton>
+                    <MudButton Variant="Variant.Text"
+                           StartIcon="@Icons.Material.Filled.DownloadForOffline"
+                           Color="Color.Primary"
+                           OnClick="()=>Export2Excel(lstAuthorPapers)"
+                           disabled="@isExporting"
+                           Style="font-family:Tahoma;margin:15px;">
+                    Excel
+                    </MudButton>
+                </div>
             <hr />
             @foreach (Paper paperx in lstAuthorPapers)
                 {
@@ -370,7 +389,24 @@
                 <div style="text-align:center;direction:rtl;background-color:ghostwhite;padding:5px;margin-top:10px;margin-bottom:10px;">
                 <h3 style="direction:rtl;text-align:center;">آثار علمي تاييد شده</h3>
                 </div>
-            <hr />
+                <div class="d-flex gap-3 justify-content-center align-items-center">
+                    <MudButton Variant="Variant.Text"
+                           StartIcon="@Icons.Material.Filled.DownloadForOffline"
+                           Color="Color.Primary"
+                           OnClick="()=>Export2PDF(lstApprovedPapers)"
+                           Style="font-family:Tahoma;margin:5px;">
+                    PDF
+                    </MudButton>
+                    <MudButton Variant="Variant.Text"
+                           StartIcon="@Icons.Material.Filled.DownloadForOffline"
+                           Color="Color.Primary"
+                           OnClick="()=>Export2Excel(lstApprovedPapers)"
+                           disabled="@isExporting"
+                           Style="font-family:Tahoma;margin:5px;">
+                    Excel
+                    </MudButton>
+                </div>
+                <hr />
             @foreach (Paper paperx in lstApprovedPapers)
                 {
                 if ((@paperx.PaperLang == "Fa") || (@paperx.PaperLang == "Ar"))
@@ -404,6 +440,23 @@
             <hr />
                 <div style="text-align:center;direction:rtl;background-color:ghostwhite;padding:5px;margin-top:10px;margin-bottom:10px;">
                 <h3 style="direction:rtl;text-align:center;">آثار علمي در حال ويرايش و يا بررسي / تاييد</h3>
+                </div>
+                <div class="d-flex gap-3 justify-content-center align-items-center">
+                    <MudButton Variant="Variant.Text"
+                           StartIcon="@Icons.Material.Filled.DownloadForOffline"
+                           Color="Color.Primary"
+                           OnClick="()=>Export2PDF(lstWorkingPapers)"
+                           Style="font-family:Tahoma;margin:5px;">
+                    PDF
+                    </MudButton>
+                    <MudButton Variant="Variant.Text"
+                           StartIcon="@Icons.Material.Filled.DownloadForOffline"
+                           Color="Color.Primary"
+                           OnClick="()=>Export2Excel(lstWorkingPapers)"
+                           disabled="@isExporting"
+                           Style="font-family:Tahoma;margin:5px;">
+                    Excel
+                    </MudButton>
                 </div>
             <hr />
             @foreach (Paper paperx in lstWorkingPapers)
@@ -440,19 +493,20 @@
     <br />
     </div>
 @* FOOTER: EXIT *@
-    <div class="modal-footer">
+    <div class="modal-footer d-flex gap-3 justify-content-center align-items-center">
         <MudButton Variant="Variant.Text"
                StartIcon="@Icons.Material.Filled.ArrowBack"
                Color="Color.Primary"
                OnClick="@BtnBackToPapers"
-               Style="font-family:Tahoma;">
+               disabled="@isExporting"
+               Style="font-family:Tahoma;margin:15px;">
         لیست مقالات
         </MudButton>
         <MudButton Variant="Variant.Text"
                Color="Color.Error"
                StartIcon="@Icons.Material.Filled.Logout"
                OnClick="()=>BtnExit()"
-               Style="font-family:tahoma;padding-left:40px">
+               Style="font-family:Tahoma;margin:15px;">
         خروج از سامانه
         </MudButton>
     </div>
@@ -483,6 +537,8 @@
 
     private string _cmd = "";
     private bool _firstRender = true;
+
+    private bool isExporting = false;
 
     //LifeCycleEvents
     protected override async Task OnInitializedAsync ()
@@ -692,7 +748,40 @@
         StateHasChanged();
         //await refUser.FocusAsync();
         }
+    //Exports
+    private async Task Export2Excel (List<Paper> _lstPapers)
+        {
+        isExporting = true;
+        try
+            {
+            var excelBytes = be.GenerateExcel(_lstPapers, "Papers Report");
+            await DownloadFile(excelBytes, "PapersReport.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            }
+        finally
+            {
+            isExporting = false;
+            }
 
+        }
+    private async Task Export2PDF (List<Paper> _lstPapers)
+        {
+        isExporting = true;
+        try
+            {
+            var pdfBytes = be.GeneratePdf(_lstPapers, "Papers Report");
+            await DownloadFile(pdfBytes, "PapersReport.pdf", "application/pdf");
+            }
+        finally
+            {
+            isExporting = false;
+            }
+        }
+    private async Task DownloadFile (byte [] fileBytes, string fileName, string contentType)
+        {
+        using var stream = new MemoryStream(fileBytes);
+        using var streamRef = new DotNetStreamReference(stream);
+        await JS.InvokeVoidAsync("downloadFileFromStream", fileName, streamRef);
+        }
     //EXIT
     private void BtnCancel ()
         {
