@@ -303,24 +303,29 @@
             }
         else
             {
+            <hr />
+            <br />
+            <br />
                 <div class="d-flex gap-3 justify-content-center align-items-center">
-                    <MudButton Variant="Variant.Outlined"
-                           Color="Color.Primary"
-                           Size="Size.Small"
+                    <MudButton Variant="Variant.Filled"
+                           Color="Color.Dark"
+                           Size="Size.Medium"
                            StartIcon="@Icons.Material.Filled.Person"
                            OnClick="@(() => BtnChooseReportType("reportforauthor"))"
-                           Style="font-family:tahoma;font-size:small;">
+                           Style="font-family:tahoma;font-size:small; margin:20px;">
                     گزارش براي نويسنده
                     </MudButton>
-                    <MudButton Variant="Variant.Outlined"
-                           Color="Color.Primary"
-                           Size="Size.Small"
+                    <MudButton Variant="Variant.Filled"
+                           Color="Color.Success"
+                           Size="Size.Medium"
                            StartIcon="@Icons.Material.Filled.Home"
                            OnClick="@(() => BtnChooseReportType("reportforinstitute"))"
-                           Style="font-family:tahoma;font-size:small;">
+                           Style="font-family:tahoma;font-size:small; margin:20px;">
                     گزارش براي امور پژوهشي
                     </MudButton>
                 </div>
+            <br />
+            <br />
             }
         @* Select Report Columns *@
             <div class="d-flex gap-3 justify-content-center align-items-center">
@@ -341,7 +346,7 @@
                     <MudButton Variant="Variant.Text"
                            StartIcon="@Icons.Material.Filled.DownloadForOffline"
                            Color="Color.Primary"
-                           OnClick="()=>Export2PDF(lstAuthorPapers)"
+                           OnClick="()=>Export2PDF(lstAuthorPapers,1)"
                            Style="font-family:Tahoma;margin:15px;">
                     PDF
                     </MudButton>
@@ -381,11 +386,12 @@
                             }
                         </div>
                     }
+                <hr style="color:lightgray" />
                 }
             }
         @if ((_cmd == "reportforinstitute") && (lstApprovedPapers.Count > 0))
             {
-            <hr />
+            <br />
                 <div style="text-align:center;direction:rtl;background-color:ghostwhite;padding:5px;margin-top:10px;margin-bottom:10px;">
                 <h3 style="direction:rtl;text-align:center;">آثار علمي تاييد شده</h3>
                 </div>
@@ -393,7 +399,7 @@
                     <MudButton Variant="Variant.Text"
                            StartIcon="@Icons.Material.Filled.DownloadForOffline"
                            Color="Color.Primary"
-                           OnClick="()=>Export2PDF(lstApprovedPapers)"
+                           OnClick="()=>Export2PDF(lstApprovedPapers, 3)"
                            Style="font-family:Tahoma;margin:5px;">
                     PDF
                     </MudButton>
@@ -406,7 +412,7 @@
                     Excel
                     </MudButton>
                 </div>
-                <hr />
+            <hr />
             @foreach (Paper paperx in lstApprovedPapers)
                 {
                 if ((@paperx.PaperLang == "Fa") || (@paperx.PaperLang == "Ar"))
@@ -433,11 +439,12 @@
                             }
                         </div>
                     }
+                    <hr style="color:lightgray"/>
                 }
             }
         @if ((_cmd == "reportforinstitute") && (lstWorkingPapers.Count > 0))
             {
-            <hr />
+            <br />
                 <div style="text-align:center;direction:rtl;background-color:ghostwhite;padding:5px;margin-top:10px;margin-bottom:10px;">
                 <h3 style="direction:rtl;text-align:center;">آثار علمي در حال ويرايش و يا بررسي / تاييد</h3>
                 </div>
@@ -445,7 +452,7 @@
                     <MudButton Variant="Variant.Text"
                            StartIcon="@Icons.Material.Filled.DownloadForOffline"
                            Color="Color.Primary"
-                           OnClick="()=>Export2PDF(lstWorkingPapers)"
+                           OnClick="()=>Export2PDF(lstWorkingPapers, 2)"
                            Style="font-family:Tahoma;margin:5px;">
                     PDF
                     </MudButton>
@@ -485,15 +492,15 @@
                             }
                         </div>
                     }
+                <hr style="color:lightgray" />
                 }
             }
-        <hr />
         </div>
     <br />
     <br />
     </div>
 @* FOOTER: EXIT *@
-    <div class="modal-footer d-flex gap-3 justify-content-center align-items-center">
+@* <div class="modal-footer d-flex gap-3 justify-content-center align-items-center">
         <MudButton Variant="Variant.Text"
                StartIcon="@Icons.Material.Filled.ArrowBack"
                Color="Color.Primary"
@@ -509,7 +516,7 @@
                Style="font-family:Tahoma;margin:15px;">
         خروج از سامانه
         </MudButton>
-    </div>
+    </div> *@
 
 @code {
     private MudNumericField<int> refYearFrom;
@@ -557,7 +564,8 @@
                 _cmd = "reportforauthor";
                 _YearFrom = 2010;
                 _YearTo = DateTime.Now.Year;
-                await BtnReportForAuthor(Convert.ToInt32(appState.UserAuthorId));
+                _authorId = Convert.ToInt32 (appState.AuthorId);
+                await BtnReportForAuthor(Convert.ToInt32(appState.AuthorId));
                 }
             }
         }
@@ -761,14 +769,19 @@
             {
             isExporting = false;
             }
-
         }
-    private async Task Export2PDF (List<Paper> _lstPapers)
+    private async Task Export2PDF (List<Paper> _lstPapers, int mode)
         {
+        string pdfTitle = mode switch
+            {
+                1 => "گزارش آثار پژوهشي نويسنده",
+                2 => "گزارش آثار پژوهشي تاييد نشده",
+                3 => "گزارش آثار پژوهشي تاييد شده"
+                };
         isExporting = true;
         try
             {
-            var pdfBytes = be.GeneratePdf(_lstPapers, "Papers Report");
+            var pdfBytes = be.GeneratePdf(_lstPapers, pdfTitle);
             await DownloadFile(pdfBytes, "PapersReport.pdf", "application/pdf");
             }
         finally

@@ -236,6 +236,7 @@ else
             Snackbar.Add($"\n\nيک نويسنده راانتخاب کنيد", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             return;
             }
+        appState.SetReturnPage ("/pgAuthors");
         appState.SetAuthorId(authorId);
         appState.SetCmd("editauthor");
         Navman.NavigateTo("/PgAuthor");

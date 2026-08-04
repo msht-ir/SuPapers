@@ -123,10 +123,11 @@ namespace SuPapers.Models
         {
         public int PaperAttachmentId { get; set; } = 0;
         public int PaperId { get; set; } = 0;
-        public int UploadByAccountId { get; set; } = 0;
+        public int UploadByAuthorId { get; set; } = 0;
         public string PaperAttachmentType { get; set; } = "";
         public string PaperAttachmentFileName { get; set; } = "";
         public byte[]? PaperAttachmentContent { get; set; }
         public DateTimeOffset PaperAttachmentUploadDateTime { get; set; }
+        public string UploadByAuthorName { get; set; } = "";
         }
     }

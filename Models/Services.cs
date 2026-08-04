@@ -692,7 +692,103 @@ namespace SuPapers.Models.Services
             return lstPaperFields;
             }
         #endregion
-        #region Export as Excel/PDF
+        #region Save PaperAttachment to DB
+        public async Task<int> Create_PaperAttachmentAsync (PaperAttachment _pa)
+            {
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"sp_Create_PaperAttachment";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue ("@PaperId", _pa.PaperId);
+            cmd.Parameters.AddWithValue ("@UploadByAuthorId", _pa.UploadByAuthorId);
+            cmd.Parameters.AddWithValue ("@PaperAttachmentType", _pa.PaperAttachmentType);
+            cmd.Parameters.AddWithValue ("@PaperAttachmentFileName", _pa.PaperAttachmentFileName);
+            cmd.Parameters.AddWithValue ("@PaperAttachmentContent", _pa.PaperAttachmentContent);
+            cmd.Parameters.AddWithValue ("@PaperAttachmentUploadDateTime", _pa.PaperAttachmentUploadDateTime);
+            int i = await cmd.ExecuteNonQueryAsync ();
+            await cnn.CloseAsync ();
+            Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"paperAttacment created({_pa.PaperId}, {_pa.UploadByAuthorId})" };
+            bool result = await Create_LogAsync (_logx);
+            return i;
+            }
+        public async Task<List<PaperAttachment>> Read_PaperAttachmentsAsync (int paperId)
+            {
+            List<PaperAttachment> lstPaperAttachments = new List<PaperAttachment> ();
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"sp_Read_PaperAttachments";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue ("@paperId", paperId);
+            SqlDataReader reader = cmd.ExecuteReader ();
+            while (await reader.ReadAsync ())
+                {
+                lstPaperAttachments.Add (new PaperAttachment
+                    {
+                    PaperAttachmentId = reader.GetInt32 (0),
+                    PaperId = reader.GetInt32 (1),
+                    UploadByAuthorId = reader.GetInt32 (2),
+                    PaperAttachmentType = reader.GetString (3),
+                    PaperAttachmentFileName = reader.GetString (4),
+                    PaperAttachmentContent = null, //this column is not retrieved intentially (data traffic)
+                    PaperAttachmentUploadDateTime = reader.GetDateTimeOffset (5),
+                    UploadByAuthorName = reader.GetString (6)
+                    });
+                }
+            await cnn.CloseAsync ();
+            return lstPaperAttachments;
+            }
+        public async Task<PaperAttachment> Read_PaperAttachmentAsync (int paperAttachmentId)
+            {
+            PaperAttachment _paperAttachment = new PaperAttachment ();
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"sp_Read_PaperAttachment";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue ("@PaperAttachmentId", paperAttachmentId);
+            SqlDataReader reader = cmd.ExecuteReader ();
+            while (await reader.ReadAsync ())
+                {
+                _paperAttachment.PaperAttachmentId = reader.GetInt32 (0);
+                _paperAttachment.PaperId = reader.GetInt32 (1);
+                _paperAttachment.UploadByAuthorId = reader.GetInt32 (2);
+                _paperAttachment.PaperAttachmentType = reader.GetString (3);
+                _paperAttachment.PaperAttachmentFileName = reader.GetString (4);
+                if (!reader.IsDBNull (5))
+                    {
+                    long blobLength = reader.GetBytes (5, 0, null, 0, 0);
+                    byte [] buffer = new byte [blobLength];
+                    reader.GetBytes (5, 0, buffer, 0, (int) blobLength);
+                    _paperAttachment.PaperAttachmentContent = buffer;
+                    }
+                _paperAttachment.PaperAttachmentUploadDateTime = reader.GetDateTimeOffset (6);
+                //notice: UploadByAuthorName is not retrieved intentially
+                }
+            await cnn.CloseAsync ();
+            return _paperAttachment;
+            }
+        public async Task<bool> Delete_PaperAttachmentAsync (int _paId)
+            {
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"sp_Delete_PaperAttachment";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue ("@PaperAttachmentId", _paId);
+            int i = await cmd.ExecuteNonQueryAsync ();
+            await cnn.CloseAsync ();
+            Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"paperAttacment deleted({_paId}" };
+            bool result = await Create_LogAsync (_logx);
+            return true;
+            }
+        #endregion
+        #region Export
         public byte [] GenerateExcel<T> (List<T> data, string sheetName = "Papers")
             {
             using var wb = new XLWorkbook ();
@@ -720,7 +816,7 @@ namespace SuPapers.Models.Services
             wb.SaveAs (stream);
             return stream.ToArray ();
             }
-        public byte [] GeneratePdf<T> (List<T> data, string title = "Report")
+        public byte [] GeneratePdf<T> (List<T> data, string title)
             {
             QuestPDF.Settings.License = LicenseType.Community;
             var properties = typeof (T).GetProperties ();
@@ -752,10 +848,10 @@ namespace SuPapers.Models.Services
                         .Image (imagePath);
                     column.Item ()
                         .AlignRight ()
-                        .Text ("گزارش مقالات")
-                        .FontSize (14)
+                        .Text (title)
+                        .FontSize (10)
                         .Bold ()
-                        .FontColor (Colors.Blue.Darken2)
+                        .FontColor (Colors.Grey.Darken2)
                         .DirectionFromRightToLeft ();
                     column.Item ()
                         .Text ($"{DateTime.Now:yyyy-MM-dd HH:mm}")
@@ -780,40 +876,70 @@ namespace SuPapers.Models.Services
             {
             container
                 .Border (1)
-                .BorderColor (Colors.Grey.Lighten2)
+                .BorderColor (Colors.Grey.Lighten4)
                 .Background (Colors.White)
                 .Padding (12)
+                .ShowEntire ()
                 .Column (column =>
                 {
                     column.Spacing (8);
                     //title section
-                    var titleProp = properties.FirstOrDefault (p => p.Name == "FirstAuthorName");
-                    if (titleProp != null)
+                    var firstAut = properties.FirstOrDefault (p => p.Name == "FirstAuthorName");
+                    if (firstAut != null)
                         {
-                        column.Item ().Text (titleProp.GetValue (item)?.ToString () ?? "No Title")
-                            .FontSize (16).Bold ().FontColor (Colors.Blue.Darken3);
+                        column.Item ()
+                            .Text (firstAut.GetValue (item)?
+                            .ToString () ?? "No Title")
+                            .FontSize (12).Bold ()
+                            .FontColor (Colors.Blue.Darken3)
+                            .AlignRight ();
+                        }
+                    column.Item ().PaddingVertical (2).LineHorizontal (0.5f).LineColor ("#1F3C88");
+                    //list of authors
+                    var authors = properties.FirstOrDefault (p => p.Name == "Authors")?.GetValue (item) as List<PaperAuthor>;
+                    if (authors != null && authors.Any ())
+                        {
+                        foreach (var author in authors)
+                            {
+                            column.Item ()
+                                .Text (author.AuthorNameFa)
+                                .DirectionFromRightToLeft ()
+                                .FontSize (8).Bold ()
+                                .FontColor (Colors.Grey.Lighten1)
+                                .AlignRight ();
+                            }
                         }
                     //details section
-                    // flag to track if we already handled the Year row
+                    //flag to track if we already handled the Year row
                     bool yearRowHandled = false;
                     foreach (var prop in properties)
                         {
-                        // skip some columns
-                        if (new [] { "PaperId", "PaperTypeId", "PaperFieldId", "PaperNotes", "Authors", "PaperTags", "FirstAuthorName", "YearFa" }.Contains (prop.Name))
+                        //skip these columns
+                        if (new [] {
+                            "PaperId"
+                           ,"PaperTypeId"
+                           ,"PaperFieldId"
+                           ,"PaperNotes"
+                           ,"Authors"
+                           ,"PaperTags"
+                           ,"FirstAuthorName"
+                           ,"YearFa"
+                            }.Contains (prop.Name))
                             continue;
                         var value = prop.GetValue (item)?.ToString ();
                         if (string.IsNullOrWhiteSpace (value))
                             continue;
-                        // --- SPECIAL HANDLING FOR THE SINGLE LINE (YEARS) ---
-                        if ((prop.Name == "YearEn" || prop.Name == "YearFa") && !yearRowHandled)
+                        //keep on one line: YearEn,YearFa 
+                        if ((prop.Name == "YearEn" || prop.Name == "YearFa" || prop.Name == "PaperLang") && !yearRowHandled)
                             {
                             yearRowHandled = true; // Ensure we only do this once
                             column.Item ().Row (row =>
                             {
-                                //get both values
+                                //get values
                                 var yearEn = properties.FirstOrDefault (p => p.Name == "YearEn")?.GetValue (item)?.ToString ();
                                 var yearFa = properties.FirstOrDefault (p => p.Name == "YearFa")?.GetValue (item)?.ToString ();
-                                // add YearEn
+                                var lang = properties.FirstOrDefault (p => p.Name == "PaperLang")?.GetValue (item)?.ToString ();
+                                //YearEn
                                 if (!string.IsNullOrWhiteSpace (yearEn))
                                     {
                                     row.RelativeItem ().Text (text =>
@@ -822,9 +948,8 @@ namespace SuPapers.Models.Services
                                         text.Span (yearEn).FontSize (9);
                                     });
                                     }
-                                //separator/spacer
-                                row.ConstantItem (10);
-                                // add YearFa
+                                row.ConstantItem (10); //spacer
+                                //YearFa
                                 if (!string.IsNullOrWhiteSpace (yearFa))
                                     {
                                     row.RelativeItem ().Text (text =>
@@ -833,56 +958,67 @@ namespace SuPapers.Models.Services
                                         text.Span (yearFa).FontSize (9);
                                     });
                                     }
+                                row.ConstantItem (10); //spacer
+                                //PaperLang
+                                if (!string.IsNullOrWhiteSpace (lang))
+                                    {
+                                    row.RelativeItem ().Text (text =>
+                                    {
+                                        text.Span ("Lang: ").FontSize (9).Italic ();
+                                        text.Span (lang).FontSize (9);
+                                    });
+                                    }
                             });
                             continue; //move to next property in the loop
                             }
-                        // --- STANDARD HANDLING FOR OTHER PROPERTIES ---
+                        //HANDLING OTHER PROPERTIES
                         column.Item ().Text (text =>
                         {
                             switch (prop.Name)
                                 {
                                 case "PaperTitleFa":
                                     column.Item ()
-                                        .AlignRight () // This forces the "block" to the right side of the card
+                                        .AlignRight () //force the "block" to the right side of the card
                                         .Text (text =>
                                         {
                                             text.Span (value)
-                                                .FontSize (12)
+                                                .FontSize (9)
                                                 .FontColor (Colors.Red.Darken3)
-                                                .DirectionFromRightToLeft (); // This handles character ordering
+                                                .DirectionFromRightToLeft (); //handle character ordering
                                         });
                                     break;
                                 case "PaperTitleEn":
-                                    text.Span (value).FontSize (12).FontColor (Colors.Red.Darken3).DirectionFromLeftToRight ();
+                                    text.Span (value).FontSize (9).FontColor (Colors.Red.Darken3).DirectionFromLeftToRight ();
                                     break;
 
-                                case "PaperLang":
-                                    text.Span ("Lang: ").FontSize (9).Bold ();
-                                    text.Span (value).FontSize (9);
-                                    break;
 
                                 case "Publisher":
-                                    text.Span (value).FontSize (9).FontColor (Colors.Green.Darken3);
+                                    text.Span (value).FontSize (7).FontColor (Colors.Green.Darken3);
                                     break;
 
                                 case "DOI":
-                                    text.Span ("DOI: ").FontSize (8).SemiBold ();
-                                    text.Span (value).FontSize (8).FontColor (Colors.Blue.Lighten1);
+                                    text.Span ("DOI: ").FontSize (7).SemiBold ();
+                                    text.Span (value).FontSize (7).FontColor (Colors.Blue.Lighten1);
                                     break;
 
-                                case "Detail":
-                                    text.Span (value).FontSize (8).FontColor (Colors.Blue.Lighten1);
-                                    break;
+                                //case "PaperLang":
+                                //    text.Span ("Lang: ").FontSize (9).Bold ();
+                                //    text.Span (value).FontSize (9);
+                                //    break;
 
-                                case "URLx":
-                                    text.Span ("Url: ").FontSize (10).Bold ();
-                                    text.Span (value).FontSize (10);
-                                    break;
+                                //case "Detail":
+                                //    text.Span (value).FontSize (8).FontColor (Colors.Blue.Lighten1);
+                                //    break;
 
-                                default:
-                                    text.Span ($"{prop.Name}: ").FontSize (10).SemiBold ();
-                                    text.Span (value).FontSize (10);
-                                    break;
+                                //case "URLx":
+                                //    text.Span ("Url: ").FontSize (10).Bold ();
+                                //    text.Span (value).FontSize (10);
+                                //    break;
+
+                                //default:
+                                //    text.Span ($"{prop.Name}: ").FontSize (10).SemiBold ();
+                                //    text.Span (value).FontSize (10);
+                                //    break;
                                 }
                         });
                         }
@@ -897,100 +1033,6 @@ namespace SuPapers.Models.Services
                 x.Span (" از ");
                 x.TotalPages ();
             });
-            }
-        #endregion
-        #region Save PaperAttachment to DB
-        public async Task<int> Create_PaperAttachmentAsync (PaperAttachment _pa)
-            {
-            string? connString = _config.GetConnectionString ("cnni");
-            string sql = @"sp_Create_PaperAttachment";
-            using SqlConnection cnn = new (connString);
-            await cnn.OpenAsync ();
-            SqlCommand cmd = new (sql, cnn);
-            cmd.CommandType = CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue ("@PaperId", _pa.PaperId);
-            cmd.Parameters.AddWithValue ("@UploadByAccountId", _pa.UploadByAccountId);
-            cmd.Parameters.AddWithValue ("@PaperAttachmentType", _pa.PaperAttachmentType);
-            cmd.Parameters.AddWithValue ("@PaperAttachmentFileName", _pa.PaperAttachmentFileName);
-            cmd.Parameters.AddWithValue ("@PaperAttachmentContent", _pa.PaperAttachmentContent);
-            cmd.Parameters.AddWithValue ("@PaperAttachmentUploadDateTime", _pa.PaperAttachmentUploadDateTime);
-            int i = await cmd.ExecuteNonQueryAsync ();
-            await cnn.CloseAsync ();
-            Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"paperAttacment created({_pa.PaperId}, {_pa.UploadByAccountId})" };
-            bool result = await Create_LogAsync (_logx);
-            return i;
-            }
-        public async Task<List<PaperAttachment>> Read_PaperAttachmentsAsync (int paperId)
-            {
-            List<PaperAttachment> lstPaperAttachments = new List<PaperAttachment> ();
-            string? connString = _config.GetConnectionString ("cnni");
-            string sql = @"sp_Read_PaperAttachments";
-            using SqlConnection cnn = new (connString);
-            await cnn.OpenAsync ();
-            SqlCommand cmd = new (sql, cnn);
-            cmd.CommandType = CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue ("@paperId", paperId);
-            SqlDataReader reader = cmd.ExecuteReader ();
-            while (await reader.ReadAsync ())
-                {
-                lstPaperAttachments.Add (new PaperAttachment
-                    {
-                    PaperAttachmentId = reader.GetInt32 (0),
-                    PaperId = reader.GetInt32 (1),
-                    UploadByAccountId = reader.GetInt32 (2),
-                    PaperAttachmentType = reader.GetString (3),
-                    PaperAttachmentFileName = reader.GetString (4),
-                    PaperAttachmentContent = null, //this column is not retrieved intentially (data traffic)
-                    PaperAttachmentUploadDateTime = reader.GetDateTimeOffset (5)
-                    });
-                }
-            await cnn.CloseAsync ();
-            return lstPaperAttachments;
-            }
-        public async Task<PaperAttachment> Read_PaperAttachmentAsync (int paperAttachmentId)
-            {
-            PaperAttachment _paperAttachment = new PaperAttachment ();
-            string? connString = _config.GetConnectionString ("cnni");
-            string sql = @"sp_Read_PaperAttachment";
-            using SqlConnection cnn = new (connString);
-            await cnn.OpenAsync ();
-            SqlCommand cmd = new (sql, cnn);
-            cmd.CommandType = CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue ("@PaperAttachmentId", paperAttachmentId);
-            SqlDataReader reader = cmd.ExecuteReader ();
-            while (await reader.ReadAsync ())
-                {
-                _paperAttachment.PaperAttachmentId = reader.GetInt32 (0);
-                _paperAttachment.PaperId = reader.GetInt32 (1);
-                _paperAttachment.UploadByAccountId = reader.GetInt32 (2);
-                _paperAttachment.PaperAttachmentType = reader.GetString (3);
-                _paperAttachment.PaperAttachmentFileName = reader.GetString (4);
-                if (!reader.IsDBNull (5))
-                    {
-                    long blobLength = reader.GetBytes (5, 0, null, 0, 0);
-                    byte [] buffer = new byte [blobLength];
-                    reader.GetBytes (5, 0, buffer, 0, (int) blobLength);
-                    _paperAttachment.PaperAttachmentContent = buffer;
-                    }
-                _paperAttachment.PaperAttachmentUploadDateTime = reader.GetDateTimeOffset (6);
-                }
-            await cnn.CloseAsync ();
-            return _paperAttachment;
-            }
-        public async Task<bool> Delete_PaperAttachmentAsync (int _paId)
-            {
-            string? connString = _config.GetConnectionString ("cnni");
-            string sql = @"sp_Delete_PaperAttachment";
-            using SqlConnection cnn = new (connString);
-            await cnn.OpenAsync ();
-            SqlCommand cmd = new (sql, cnn);
-            cmd.CommandType = CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue ("@PaperAttachmentId", _paId);
-            int i = await cmd.ExecuteNonQueryAsync ();
-            await cnn.CloseAsync ();
-            Logx _logx = new Logx () { LogDateTime = DateTime.Now, LogString = $"paperAttacment deleted({_paId}" };
-            bool result = await Create_LogAsync (_logx);
-            return true;
             }
         #endregion
         }

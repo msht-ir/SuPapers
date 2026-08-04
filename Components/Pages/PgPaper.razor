@@ -602,12 +602,14 @@ else
                                 <HeaderContent>
                                 <MudTh>فايل ضميمه</MudTh>
                                 <MudTh>تاريخ آپلود</MudTh>
+                                <MudTh>توسط</MudTh>
                                 <MudTh></MudTh>
                                 <MudTh></MudTh>
                                 </HeaderContent>
                                 <RowTemplate Context="paperAttachment">
                                 <MudTd DataLabel="فايل ضميمه">@paperAttachment.PaperAttachmentFileName</MudTd>
                                 <MudTd DataLabel="تاريخ آپلود">@paperAttachment.PaperAttachmentUploadDateTime.ToString("yyyy-MM-dd HH:mm:ss")</MudTd>
+                                <MudTd DataLabel="توسط">@paperAttachment.UploadByAuthorName</MudTd>
                                     <MudTd DataLabel="بازکردن فايل ضميمه">
                                         <div class="d-flex flex-column gap-1">
                                             <MudButton Variant="Variant.Text"
@@ -644,7 +646,7 @@ else
                             <MudButton Variant="Variant.Outlined"
                                    Color="Color.Secondary"
                                    Size="Size.Small"
-                                   Style="font-family:Tahoma;"
+                                   Style="font-family:Tahoma;margin-top:10px;"
                                    Title="بستن پي دي اف"
                                    StartIcon="@Icons.Material.Filled.Close"
                                    OnClick="@(() => BtnClosePaperAttachmentIFrame())">
@@ -904,7 +906,7 @@ else
             _cmd = "addnewauthor";
         StateHasChanged();
         */
-                appState.SetAuthorId(0);            //signal to PgAuthor: this is for new-author not edit-author
+                        appState.SetAuthorId(0);            //signal to PgAuthor: this is for new-author not edit-author
         appState.SetCmd("addnewpaperauthor");    //keep my state here
         appState.SetPaperId(paper.PaperId); //keep my state here
         appState.SetReturnPage("/PgPaper"); //keep return point
@@ -1132,7 +1134,7 @@ else
             PaperAttachment _pa = new PaperAttachment()
                 {
                 PaperId = paper.PaperId,
-                UploadByAccountId = Convert.ToInt32(appState.AuthorId),
+                UploadByAuthorId = Convert.ToInt32(appState.UserAuthorId),
                 PaperAttachmentType = ".pdf",
                 PaperAttachmentFileName = file.Name,
                 PaperAttachmentContent = fileBytes,
@@ -1186,6 +1188,7 @@ else
             //Get PaperAttachments
             lstPaperAttachments.Clear();
             lstPaperAttachments = await be.Read_PaperAttachmentsAsync(paper.PaperId);
+            _cmd = "";
             StateHasChanged();
             }
         }
