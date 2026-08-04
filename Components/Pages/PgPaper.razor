@@ -6,6 +6,7 @@
 @inject ISnackbar Snackbar
 @inject Services be
 @inject IDialogService DialogService
+@inject IJSRuntime JS
 
 <PageTitle>Paper</PageTitle>
 @if (!_hasFetched)
@@ -22,7 +23,7 @@ else
                        Color="Color.Primary"
                        OnClick="@BtnBackToPapers"
                        Style="font-family:Tahoma;">
-                بازگشت به لیست مقالات
+                بازگشت
                 </MudButton>
                 <MudButton Variant="Variant.Text"
                        Color="Color.Dark"
@@ -522,7 +523,7 @@ else
                                                    Size="Size.Small"
                                                    Style="font-family:Tahoma;margin-left:4px;"
                                                    StartIcon="@Icons.Material.Filled.Edit"
-                                                   Title="ويرايش مشخصات تويسنده در اثر علمي"
+                                                   Title="ويرايش مشخصات نويسنده در اثر علمي"
                                                    OnClick="@(() => BtnEditPaperAuthorSpecs(paperAuthor))">
                                             </MudButton>
                                             <MudButton Variant="Variant.Outlined"
@@ -554,15 +555,6 @@ else
                         <div style="background-color:ghostwhite;padding:5px;margin-bottom:10px;">
                         <h5 style="direction:rtl;">ج - فايل هاي ضميمه</h5>
                         </div>
-                    @* ICON ADD-NEW َATTACHMENT*@
-                        <MudButton Variant="Variant.Filled"
-                               Color="Color.Primary"
-                               Size="Size.Small"
-                               EndIcon="@Icons.Material.Filled.AddBox"
-                               Style="font-family:Tahoma;margin-bottom:20px;"
-                               OnClick="BtnAddNewPaperAttachment">
-                        افزودن فايل ضميمه
-                        </MudButton>
                     @if (_cmd == "addnewpaperattachment")
                         {
                             <MudContainer Class="mt-2 px-0">
@@ -585,35 +577,80 @@ else
                                 </MudCard>
                             </MudContainer>
                         }
+                    else
+                        {
+                        @* ICON ADD-NEW َATTACHMENT*@
+                            <MudButton Variant="Variant.Filled"
+                                   Color="Color.Dark"
+                                   Size="Size.Small"
+                                   EndIcon="@Icons.Material.Filled.AddBox"
+                                   Style="font-family:Tahoma;margin:20px;"
+                                   OnClick="BtnAddNewPaperAttachment">
+                            افزودن فايل
+                            </MudButton>
+                        }
+                    <br />
                     @* list attachments *@
-                        <MudTable Items="@lstPaperAttachments"
-                              Hover="true"
-                              Breakpoint="Breakpoint.Sm"
-                              Elevation="3"
-                              Class="pa-2"
-                              Style="margin:0 auto;border-radius: 6px;max-width:960px;direction:rtl">
-                            <HeaderContent>
-                            <MudTh>فايل ضميمه</MudTh>
-                            <MudTh>تاريخ آپلود</MudTh>
-                            <MudTh>حذف</MudTh>
-                            </HeaderContent>
-                            <RowTemplate Context="paperAttachment">
-                            <MudTd DataLabel="فايل ضميمه">@paperAttachment.PaperAttachmentFileName</MudTd>
-                            <MudTd DataLabel="تاريخ آپلود">@paperAttachment.PaperAttachmentUploadDateTime</MudTd>
-                                <MudTd DataLabel="حذف فايل ضميمه">
-                                    <div class="d-flex flex-column gap-1">
-                                        <MudButton Variant="Variant.Outlined"
-                                               Color="Color.Secondary"
-                                               Size="Size.Small"
-                                               Style="font-family:Tahoma;margin-left:4px;"
-                                               Title="حذف"
-                                               StartIcon="@Icons.Material.Filled.Delete"
-                                               OnClick="@(() => BtnDeletePaperAttachment(@paperAttachment.PaperAttachmentId))">
-                                        </MudButton>
-                                    </div>
-                                </MudTd>
-                            </RowTemplate>
-                        </MudTable>
+                    @if (lstPaperAttachments.Count > 0)
+                        {
+                            <MudTable Items="@lstPaperAttachments"
+                                  Hover="true"
+                                  Breakpoint="Breakpoint.Sm"
+                                  Elevation="3"
+                                  Class="pa-2"
+                                  Style="margin:0 auto;border-radius: 6px;max-width:960px;direction:rtl">
+                                <HeaderContent>
+                                <MudTh>فايل ضميمه</MudTh>
+                                <MudTh>تاريخ آپلود</MudTh>
+                                <MudTh></MudTh>
+                                <MudTh></MudTh>
+                                </HeaderContent>
+                                <RowTemplate Context="paperAttachment">
+                                <MudTd DataLabel="فايل ضميمه">@paperAttachment.PaperAttachmentFileName</MudTd>
+                                <MudTd DataLabel="تاريخ آپلود">@paperAttachment.PaperAttachmentUploadDateTime.ToString("yyyy-MM-dd HH:mm:ss")</MudTd>
+                                    <MudTd DataLabel="بازکردن فايل ضميمه">
+                                        <div class="d-flex flex-column gap-1">
+                                            <MudButton Variant="Variant.Text"
+                                                   Color="Color.Primary"
+                                                   Size="Size.Medium"
+                                                   Style="font-family:Tahoma;"
+                                                   Title="خواندن"
+                                                   StartIcon="@Icons.Material.Filled.FileOpen"
+                                                   OnClick="@(() => BtnReadPaperAttachment(@paperAttachment.PaperAttachmentId))">
+                                            </MudButton>
+                                        </div>
+                                    </MudTd>
+                                    <MudTd DataLabel="حذف فايل ضميمه">
+                                        <div class="d-flex flex-column gap-1">
+                                            <MudButton Variant="Variant.Text"
+                                                   Color="Color.Secondary"
+                                                   Size="Size.Medium"
+                                                   Style="font-family:Tahoma;"
+                                                   Title="حذف"
+                                                   StartIcon="@Icons.Material.Filled.Delete"
+                                                   OnClick="@(() => BtnDeletePaperAttachment(@paperAttachment.PaperAttachmentId))">
+                                            </MudButton>
+                                        </div>
+                                    </MudTd>
+                                </RowTemplate>
+                            </MudTable>
+                        }
+                        @* SHOW PDF *@
+                    @if ((!string.IsNullOrEmpty(pdfBase64)) && (_cmd == "showpdfiniframe"))
+                        {
+                            <iframe src="@($"data:application/pdf;base64,{pdfBase64}")"
+                                style="width:100%; height:500px; border:1px solid #ccc;margin-top:40px;">
+                            </iframe>
+                            <MudButton Variant="Variant.Outlined"
+                                   Color="Color.Secondary"
+                                   Size="Size.Small"
+                                   Style="font-family:Tahoma;"
+                                   Title="بستن پي دي اف"
+                                   StartIcon="@Icons.Material.Filled.Close"
+                                   OnClick="@(() => BtnClosePaperAttachmentIFrame())">
+                                   بستن
+                            </MudButton>
+                        }
                     </div>
                 </EditForm>
             <br />
@@ -624,12 +661,13 @@ else
                        Color="Color.Primary"
                        OnClick="@BtnBackToPapers"
                        Style="font-family:Tahoma;">
-                بازگشت به لیست مقالات
+                بازگشت
                 </MudButton>
             </div>
         }
-
     }
+
+
 @code {
     private bool _hasFetched = true;
     private MudSelect<int> refAuthors;
@@ -679,6 +717,7 @@ else
     public bool isUploading { get; set; } = true;
     private InputFile? fileInput;
     private int inputKey = 0;
+    private string pdfBase64 = string.Empty;
 
     //LifeCycleEvents
     protected override async Task OnInitializedAsync ()
@@ -865,7 +904,7 @@ else
             _cmd = "addnewauthor";
         StateHasChanged();
         */
-        appState.SetAuthorId(0);            //signal to PgAuthor: this is for new-author not edit-author
+                appState.SetAuthorId(0);            //signal to PgAuthor: this is for new-author not edit-author
         appState.SetCmd("addnewpaperauthor");    //keep my state here
         appState.SetPaperId(paper.PaperId); //keep my state here
         appState.SetReturnPage("/PgPaper"); //keep return point
@@ -1074,9 +1113,9 @@ else
         // Check file extension (only pdf)
         var file = e.File;
         var fileExtension = Path.GetExtension(file.Name).ToLower();
-        if ((fileExtension != ".pdf") || (file.Size > 10 * 1024 * 1024))
+        if ((fileExtension != ".pdf") || (file.Size > 3 * 1024 * 1024))
             {
-            Snackbar.Add($"\n\nفقط فايل پي دي اف و کوچکتر از 10 مگابايت", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            Snackbar.Add($"\n\nفقط فايل پي دي اف و کوچکتر از 3 مگابايت", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             inputKey++;
             }
         else
@@ -1086,7 +1125,7 @@ else
             byte [] fileBytes;
             using (var memoryStream = new MemoryStream())
                 {
-                await file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024).CopyToAsync(memoryStream);
+                await file.OpenReadStream(maxAllowedSize: 3 * 1024 * 1024).CopyToAsync(memoryStream);
                 fileBytes = memoryStream.ToArray();
                 }
             //save
@@ -1100,18 +1139,55 @@ else
                 PaperAttachmentUploadDateTime = DateTime.Now
                 };
             int i = await be.Create_PaperAttachmentAsync(_pa);
-            _hasFetched = false;
+            _hasFetched = true;
             Snackbar.Add($"\n\nفايل پي دي اف ضميمه آپلود شد", Severity.Info, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             inputKey++; //reset
             _cmd = "";
+            //Get PaperAttachments
+            lstPaperAttachments.Clear();
+            lstPaperAttachments = await be.Read_PaperAttachmentsAsync(paper.PaperId);
             StateHasChanged();
             }
         }
+    private async Task BtnReadPaperAttachment (int _paId)
+        {
+        try
+            {
+            PaperAttachment _paper = await be.Read_PaperAttachmentAsync(_paId);
+
+            if (_paper?.PaperAttachmentContent == null || _paper.PaperAttachmentContent.Length == 0)
+                {
+                await JS.InvokeVoidAsync("alert", "No PDF data found!");
+                return;
+                }
+            // Store base64 for display
+            pdfBase64 = Convert.ToBase64String(_paper.PaperAttachmentContent);
+            _cmd = "showpdfiniframe";
+            StateHasChanged();
+            }
+        catch (Exception ex)
+            {
+            await JS.InvokeVoidAsync("alert", $"Error: {ex.Message}");
+            }
+        }
+    private async Task BtnClosePaperAttachmentIFrame ()
+        {
+        _cmd="";
+        StateHasChanged ();
+        }
     private async Task BtnDeletePaperAttachment (int _paId)
         {
-            //delete!
-        bool result = await be.Delete_PaperAttachmentAsync(_paId);
-        StateHasChanged();
+        var message = new MarkupString($"<hr>فايل ضميمه حذف شود؟ مطمئن هستيد؟ <br/><br/>Do you want to <span style='color:indianred'>DELETE</span>  this file?<br/><br/><div style='text-align:center'><img src='/img/icoDelete.png' width='70'/></div><br><hr>");
+        bool? confirmResult = await DialogService.ShowMessageBox(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "No");
+        if (confirmResult == true)
+            {
+            bool result = await be.Delete_PaperAttachmentAsync(_paId);
+            Snackbar.Add($"\n\nحذف شد", Severity.Info, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            //Get PaperAttachments
+            lstPaperAttachments.Clear();
+            lstPaperAttachments = await be.Read_PaperAttachmentsAsync(paper.PaperId);
+            StateHasChanged();
+            }
         }
     //Author List combo
     private async Task<IEnumerable<int>> SearchAuthors (string value, CancellationToken ct)

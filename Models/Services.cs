@@ -741,12 +741,26 @@ namespace SuPapers.Models.Services
             }
         private void ComposeHeader (IContainer container, string title)
             {
+            var imagePath = Path.Combine (Directory.GetCurrentDirectory (), "wwwroot", "img", "logo.png");
             container.Row (row =>
             {
                 row.RelativeItem ().Column (column =>
                 {
-                    column.Item ().Text (title).FontSize (20).Bold ().FontColor (Colors.Blue.Darken2);
-                    column.Item ().Text ($"{DateTime.Now:yyyy-MM-dd HH:mm}").FontSize (9).FontColor (Colors.Grey.Darken1);
+                    column.Item ()
+                        .AlignCenter ()
+                        .Width (140)
+                        .Image (imagePath);
+                    column.Item ()
+                        .AlignRight ()
+                        .Text ("گزارش مقالات")
+                        .FontSize (14)
+                        .Bold ()
+                        .FontColor (Colors.Blue.Darken2)
+                        .DirectionFromRightToLeft ();
+                    column.Item ()
+                        .Text ($"{DateTime.Now:yyyy-MM-dd HH:mm}")
+                        .FontSize (9)
+                        .FontColor (Colors.Grey.Darken1);
                 });
             });
             }
@@ -802,7 +816,8 @@ namespace SuPapers.Models.Services
                                 // add YearEn
                                 if (!string.IsNullOrWhiteSpace (yearEn))
                                     {
-                                    row.RelativeItem ().Text (text => {
+                                    row.RelativeItem ().Text (text =>
+                                    {
                                         text.Span ("Year En: ").FontSize (9).Italic ();
                                         text.Span (yearEn).FontSize (9);
                                     });
@@ -812,7 +827,8 @@ namespace SuPapers.Models.Services
                                 // add YearFa
                                 if (!string.IsNullOrWhiteSpace (yearFa))
                                     {
-                                    row.RelativeItem ().Text (text => {
+                                    row.RelativeItem ().Text (text =>
+                                    {
                                         text.Span ("Year Fa: ").FontSize (9).Italic ();
                                         text.Span (yearFa).FontSize (9);
                                     });
@@ -930,6 +946,36 @@ namespace SuPapers.Models.Services
                 }
             await cnn.CloseAsync ();
             return lstPaperAttachments;
+            }
+        public async Task<PaperAttachment> Read_PaperAttachmentAsync (int paperAttachmentId)
+            {
+            PaperAttachment _paperAttachment = new PaperAttachment ();
+            string? connString = _config.GetConnectionString ("cnni");
+            string sql = @"sp_Read_PaperAttachment";
+            using SqlConnection cnn = new (connString);
+            await cnn.OpenAsync ();
+            SqlCommand cmd = new (sql, cnn);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue ("@PaperAttachmentId", paperAttachmentId);
+            SqlDataReader reader = cmd.ExecuteReader ();
+            while (await reader.ReadAsync ())
+                {
+                _paperAttachment.PaperAttachmentId = reader.GetInt32 (0);
+                _paperAttachment.PaperId = reader.GetInt32 (1);
+                _paperAttachment.UploadByAccountId = reader.GetInt32 (2);
+                _paperAttachment.PaperAttachmentType = reader.GetString (3);
+                _paperAttachment.PaperAttachmentFileName = reader.GetString (4);
+                if (!reader.IsDBNull (5))
+                    {
+                    long blobLength = reader.GetBytes (5, 0, null, 0, 0);
+                    byte [] buffer = new byte [blobLength];
+                    reader.GetBytes (5, 0, buffer, 0, (int) blobLength);
+                    _paperAttachment.PaperAttachmentContent = buffer;
+                    }
+                _paperAttachment.PaperAttachmentUploadDateTime = reader.GetDateTimeOffset (6);
+                }
+            await cnn.CloseAsync ();
+            return _paperAttachment;
             }
         public async Task<bool> Delete_PaperAttachmentAsync (int _paId)
             {
